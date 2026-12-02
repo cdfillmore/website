@@ -12,7 +12,11 @@ p.n a{color:#7fc7f0}
 <p class="n">Uses <code>public/strapwork.js</code> from the <code>strapwork-hint-chains</code> branch.
 <span id="mode"></span></p>
 <div class="game"><strapwork-puzzle id="strapwork" seed="daily" size="4" symmetry="C2" starting="0" assists="light" colours="distinct" logic="hard" theme="dark"></strapwork-puzzle></div>
-<script type="module" src="/cdfillmore/website/strapwork-hint-chains/public/strapwork.js"></script>
+<p id="ld" class="n">Loading the game…</p>
+<script type="module">
+try{await import("https://cdn.jsdelivr.net/gh/cdfillmore/website@strapwork-hint-chains/public/strapwork.js");document.getElementById("ld").remove()}
+catch(e){document.getElementById("ld").textContent="Couldn't load the game script: "+e.message}
+</script>
 <script>
 const full=location.hash==='#full',m=document.getElementById('mode');
 m.innerHTML=full?' Showing all controls. <a href="#" onclick="location.hash=\'\';location.reload();return false">Site view</a>':' Same settings and hidden controls as the live page. <a href="#full" onclick="setTimeout(()=>location.reload())">Show all controls</a>';
