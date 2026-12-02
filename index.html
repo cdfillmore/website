@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strapwork preview (PR #1)</title>
+<style>
+body{margin:0;padding:24px 16px 48px;background:#0b0b0b;color:#e8e8e8;font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+h1{font-weight:500;text-align:center;margin:0 0 4px}
+p.n{text-align:center;color:#9a9a9a;font-size:13px;margin:0 0 20px}
+p.n a{color:#7fc7f0}
+.game{--sw-text:#e8e8e8;--sw-text-secondary:#9a9a9a;--sw-panel-bg:#1c2330;--sw-btn-border:#333;--sw-radius:0}
+</style></head><body>
+<h1>Strapwork: PR #1 preview</h1>
+<p class="n">Uses <code>public/strapwork.js</code> from the <code>strapwork-hint-chains</code> branch.
+<span id="mode"></span></p>
+<div class="game"><strapwork-puzzle id="strapwork" seed="daily" size="4" symmetry="C2" starting="0" assists="light" colours="distinct" logic="hard" theme="dark"></strapwork-puzzle></div>
+<script type="module" src="/cdfillmore/website/strapwork-hint-chains/public/strapwork.js"></script>
+<script>
+const full=location.hash==='#full',m=document.getElementById('mode');
+m.innerHTML=full?' Showing all controls. <a href="#" onclick="location.hash=\'\';location.reload();return false">Site view</a>':' Same settings and hidden controls as the live page. <a href="#full" onclick="setTimeout(()=>location.reload())">Show all controls</a>';
+if(full)document.getElementById('strapwork').removeAttribute('seed');
+customElements.whenDefined('strapwork-puzzle').then(()=>{if(full)return;const r=document.getElementById('strapwork').shadowRoot,s=document.createElement('style');
+s.textContent=['dif','gv','as','cm'].map(id=>`#${id}, label[for="${id}"]`).concat('#pm','.help').join(',')+'{display:none}';r.appendChild(s)});
+</script>
+</body></html>
