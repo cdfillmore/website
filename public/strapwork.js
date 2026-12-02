@@ -426,8 +426,9 @@ function draw(){const ok=solved(),fin=SHOW||ok,rot=fin?PZ.tiles.map(()=>0):ROT,a
 function step(i,dir){const t=PZ.tiles[i].tile,o=vOptions(t),ks=o.map(k=>vKey(t,k)),cur=ks.indexOf(vKey(t,ROT[i]));ROT[i]=o[(cur+dir+o.length)%o.length];TAPS++;CHK='';HN=null;$('why').style.display='none';draw()}
 function newPuzzle(){$('st').textContent='Generating…';
  setTimeout(()=>{setSize(+$('sz').value);const g=$('grp').value,hard=$('dif').value==='hard',t0=Date.now();let best=null,tries=0;
-  while(true){const z=makePuzzle(g,.75,.6);{z.grade=grade(z.tiles,z.K,z.locks);if(z.grade.added.length){z.locks=z.grade.locks;z.globalTiles=solve(z.tiles,z.K,z.locks).globalTiles}}const fair=z.grade.ok;const score=(z.K>=3?1000:z.K*100)+(fair?500:0)+(hard?z.globalTiles:-z.globalTiles);if(!best||score>best.s)best={z,s:score};
-   if(best.z.K>=3&&best.z.grade.ok&&(hard?best.z.globalTiles>=Math.min(5,N+1):best.z.globalTiles===0))break;if(SEEDED?++tries>=40:Date.now()-t0>2500)break}
+  while(true){const z=makePuzzle(g,.75,.6);if(!(hard&&z.globalTiles===0)){z.grade=grade(z.tiles,z.K,z.locks);if(z.grade.added.length){z.locks=z.grade.locks;z.globalTiles=solve(z.tiles,z.K,z.locks).globalTiles}}
+   if(z.grade){const ok=z.grade.ok,glob=ok&&z.grade.whatIfs>0;const score=(z.K>=3?1000:z.K*100)+(ok?500:0)+(hard?(glob?200:0)+z.globalTiles:-z.globalTiles);if(!best||score>best.s)best={z,s:score}}
+   if(best&&best.z.K>=3&&best.z.grade.ok&&(hard?best.z.grade.whatIfs>0:best.z.globalTiles===0))break;if((SEEDED?++tries>=100:Date.now()-t0>4000)&&best)break}
   PZ=best.z;SHOW=false;HN=null;PIN=new Set();TAPS=0;HINTS=0;CHECKS=0;CHK='';$('why').style.display='none';
   const free=PZ.tiles.map((t,i)=>!PZ.locks.has(i)&&vOptions(t.tile).length>1?i:-1).filter(i=>i>=0);
   FIX=new Set(PZ.locks);shuffle(free).slice(0,Math.round(free.length*+$('gv').value)).forEach(i=>FIX.add(i));
@@ -437,7 +438,7 @@ const DIRW=['right','bottom-right','bottom','bottom-left','left','top-left','top
 const slotDir=(t,sl)=>{const a=TYPES[t.type].phi(sl);return DIRW[((Math.round(a/(Math.PI/4))%8)+8)%8]};
 const TN={oct:'octagon',sq:'square'};
 const listJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-const LMAX=3;
+const LMAX=2;
 function prop(T,P,dom,seed){const sig=(i,k,sl)=>P[i][(sl-k+T[i].n)%T[i].n];dom=dom.map(d=>d.slice());
  const when=new Map(),cause=new Map(),info=new Map(),ev=new Map();seed.forEach(i=>when.set(i,0));
  for(let r=1;r<=120;r++){const nd=dom.map(d=>d.slice());let ch=false;
@@ -584,7 +585,7 @@ function reseed(){const sd=seedFrom(host.getAttribute('seed'));SEEDED=sd!==null;
   RAND=SEEDED?mulberry32(seedFrom(sd+'|'+$('sz').value+$('grp').value+$('dif').value+$('gv').value)):Math.random}
 const _draw=draw;let solvedFired=false;
 draw=function(){_draw();if(PZ&&!SHOW&&solved()&&!solvedFired){solvedFired=true;host.dispatchEvent(new CustomEvent('strapwork-solved',{bubbles:true,composed:true,detail:{taps:TAPS,par:PAR,hints:HINTS,checks:CHECKS,size:N,symmetry:PZ.group,loops:PZ.K,seed:host.getAttribute('seed')}}))}};
-const _np=newPuzzle;newPuzzle=function(){reseed();solvedFired=false;_np()};
+const _np=newPuzzle;let npT=null;newPuzzle=function(){solvedFired=false;clearTimeout(npT);npT=setTimeout(()=>{reseed();_np()},50)};
 $('nw').onclick=()=>{if(host.hasAttribute('seed')){host.removeAttribute('seed');return}newPuzzle()};
 ['sz','grp','dif','gv'].forEach(id=>$(id).onchange=newPuzzle);
 return{newPuzzle,draw,set(id,v){if(v!=null&&$(id).querySelector('option[value="'+v+'"]'))$(id).value=v}};
