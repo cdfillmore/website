@@ -7,7 +7,7 @@
  * See HANDOFF.md for the full attribute/event reference.
  */
 const CSS="\n:host{--sw-text:#1f2937;--sw-text-secondary:#6b7280;--sw-success:#15803d;--sw-warning:#b45309;--sw-accent-bg:#e0e7ff;--sw-accent-text:#3730a3;--sw-panel-bg:#f3f4f6;--sw-radius:10px;--sw-btn-bg:#fff;--sw-btn-border:#d1d5db;\ndisplay:block;max-width:560px;margin:0 auto;font-family:var(--sw-font,system-ui,-apple-system,Segoe UI,sans-serif);color:var(--sw-text)}\n:host([theme=dark]){--sw-text:#e5e7eb;--sw-text-secondary:#9ca3af;--sw-success:#4ade80;--sw-warning:#fbbf24;--sw-accent-bg:#312e81;--sw-accent-text:#c7d2fe;--sw-panel-bg:#1f2937;--sw-btn-bg:#111827;--sw-btn-border:#374151}\n@media (prefers-color-scheme:dark){:host([theme=auto]){--sw-text:#e5e7eb;--sw-text-secondary:#9ca3af;--sw-success:#4ade80;--sw-warning:#fbbf24;--sw-accent-bg:#312e81;--sw-accent-text:#c7d2fe;--sw-panel-bg:#1f2937;--sw-btn-bg:#111827;--sw-btn-border:#374151}}\n.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\nbutton,select{font:inherit;font-size:14px;color:inherit;background:var(--sw-btn-bg);border:1px solid var(--sw-btn-border);border-radius:8px;padding:5px 10px;cursor:pointer}\nbutton:hover{filter:brightness(.96)}\n#bd{touch-action:manipulation;user-select:none;-webkit-user-select:none}\n:host([controls=minimal]) .ctl,:host([controls=none]) .ctl{display:none}\n:host([controls=none]) .help{display:none}\n\n.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:1rem 0 8px}\n.hd label{font-size:14px;color:var(--text-secondary)}\n.sp{flex:1}\n.bw{text-align:center}\n.bw svg{width:100%;max-width:480px;height:auto}\n.ft{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}\n.ft span{font-size:13px;color:var(--text-secondary)}\n";
-const HTML="<h2 class=\"sr-only\">Toroidal strapwork rotation puzzle with coloured loops, loose-end markers, starting tiles, hints and adjustable board size.</h2>\n\n<div class=\"ctl\"><div class=\"hd\"><label for=\"sz\">Size</label><select id=\"sz\"><option value=\"3\">3×3</option><option value=\"4\" selected>4×4</option><option value=\"5\">5×5</option></select><label for=\"grp\">Symmetry</label><select id=\"grp\"><option value=\"D4\">D4</option><option value=\"D2\">D2</option><option value=\"C4\">C4</option><option value=\"D1\">D1</option><option value=\"C2\" selected>C2</option><option value=\"C1\">C1</option></select><label for=\"dif\">Logic</label><select id=\"dif\"><option value=\"local\" selected>Local</option><option value=\"hard\">Global</option></select></div>\n<div class=\"hd\"><label for=\"gv\">Starting tiles</label><select id=\"gv\"><option value=\"0\">None</option><option value=\"0.25\" selected>Some</option><option value=\"0.5\">Many</option></select><label for=\"as\">Assists</label><select id=\"as\"><option value=\"full\">Full</option><option value=\"light\" selected>Light</option><option value=\"none\">None</option></select><label for=\"cm\">Loop colours</label><select id=\"cm\"><option value=\"distinct\" selected>Distinct</option><option value=\"shape\">By shape</option></select><span class=\"sp\"></span><button id=\"nw\">New puzzle</button></div></div>\n<div class=\"ft\" style=\"margin:0 0 8px\"><span id=\"jn\" style=\"font-weight:500\"></span><span id=\"lc\" style=\"font-weight:500\"></span></div>\n<div class=\"bw\"><svg id=\"bd\" viewBox=\"-240 -240 480 480\"></svg></div>\n<div class=\"ft\"><span id=\"meta\"></span><span id=\"st\"></span></div>\n<div id=\"why\" style=\"display:none;background:var(--sw-panel-bg);border-radius:var(--sw-radius);padding:12px 14px;margin:10px 0 0;font-size:14px;line-height:1.6\"><div style=\"display:flex;gap:10px;align-items:flex-start\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"color:var(--sw-warning);margin-top:2px;flex:none\"><path d=\"M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z\"/></svg><div><div style=\"display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px\"><figure style=\"margin:0;text-align:center\"><div id=\"wbA\"></div><figcaption style=\"font-size:12px;color:var(--sw-text-secondary);margin-top:4px\">Before</figcaption></figure><span aria-hidden=\"true\" style=\"font-size:20px;color:var(--sw-text-secondary)\">→</span><figure style=\"margin:0;text-align:center\"><div id=\"wbB\"></div><figcaption style=\"font-size:12px;color:var(--sw-text-secondary);margin-top:4px\">After</figcaption></figure></div><span id=\"whyt\"></span><div style=\"font-size:13px;color:var(--sw-text-secondary);margin-top:6px\">The amber tile is the one placed; its straps are drawn in gold. Ring: a strap must leave here. Cross: this edge must stay empty. Coral marks are broken before the move; gold marks are satisfied after it. Dashed outlines show the neighbours that decide it.</div></div></div></div>\n<p class=\"help\" style=\"font-size:13px;color:var(--sw-text-secondary);text-align:center;margin:8px 0 0\">Assists: Full adds coral dots on loose strap ends and lightens fully joined tiles; Light keeps only loop colours; None hides all live feedback, but Check reports mismatched edges. Teal tiles are placed or look the same however they turn. Plum tiles are your own pins: they won’t rotate until unpinned. The board wraps at its edges.</p>\n<div style=\"display:flex;gap:10px;justify-content:center;margin-top:10px\"><button id=\"pm\" aria-pressed=\"false\">Pin mode</button><button id=\"ck\" style=\"display:none\">Check</button><button id=\"hn\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"color:var(--sw-warning);margin-top:2px;flex:none\"><path d=\"M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z\"/></svg> Hint</button><button id=\"sv\">Show solution</button></div>";
+const HTML="<h2 class=\"sr-only\">Toroidal strapwork rotation puzzle with coloured loops, loose-end markers, starting tiles, hints and adjustable board size.</h2>\n\n<div class=\"ctl\"><div class=\"hd\"><label for=\"sz\">Size</label><select id=\"sz\"><option value=\"3\">3×3</option><option value=\"4\" selected>4×4</option><option value=\"5\">5×5</option></select><label for=\"grp\">Symmetry</label><select id=\"grp\"><option value=\"D4\">D4</option><option value=\"D2\">D2</option><option value=\"C4\">C4</option><option value=\"D1\">D1</option><option value=\"C2\" selected>C2</option><option value=\"C1\">C1</option></select><label for=\"dif\">Logic</label><select id=\"dif\"><option value=\"local\" selected>Local</option><option value=\"hard\">Global</option></select></div>\n<div class=\"hd\"><label for=\"gv\">Starting tiles</label><select id=\"gv\"><option value=\"0\">None</option><option value=\"0.25\" selected>Some</option><option value=\"0.5\">Many</option></select><label for=\"as\">Assists</label><select id=\"as\"><option value=\"full\">Full</option><option value=\"light\" selected>Light</option><option value=\"none\">None</option></select><label for=\"cm\">Loop colours</label><select id=\"cm\"><option value=\"distinct\" selected>Distinct</option><option value=\"shape\">By shape</option></select><span class=\"sp\"></span><button id=\"nw\">New puzzle</button></div></div>\n<div class=\"ft\" style=\"margin:0 0 8px\"><span id=\"jn\" style=\"font-weight:500\"></span><span id=\"lc\" style=\"font-weight:500\"></span></div>\n<div class=\"bw\"><svg id=\"bd\" viewBox=\"-240 -240 480 480\"></svg></div>\n<div class=\"ft\"><span id=\"meta\"></span><span id=\"st\"></span></div>\n<div id=\"why\" style=\"display:none;background:var(--sw-panel-bg);border-radius:var(--sw-radius);padding:12px 14px;margin:10px 0 0;font-size:14px;line-height:1.6\"><div style=\"display:flex;gap:10px;align-items:flex-start\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"color:var(--sw-warning);margin-top:2px;flex:none\"><path d=\"M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z\"/></svg><div><div style=\"display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px\"><figure style=\"margin:0;text-align:center\"><div id=\"wbA\"></div><figcaption id=\"wcA\" style=\"font-size:12px;color:var(--sw-text-secondary);margin-top:4px\">Before</figcaption></figure><span id=\"wAr\"><span aria-hidden=\"true\" style=\"font-size:20px;color:var(--sw-text-secondary)\">→</span></span><figure id=\"wfB\" style=\"margin:0;text-align:center\"><div id=\"wbB\"></div><figcaption style=\"font-size:12px;color:var(--sw-text-secondary);margin-top:4px\">After</figcaption></figure><figure id=\"wfC\" style=\"margin:0;text-align:center;display:none\"><div id=\"wbC\"></div><figcaption id=\"wcC\" style=\"font-size:12px;color:var(--sw-text-secondary);margin-top:4px\">What if</figcaption></figure></div><span id=\"whyt\"></span><div style=\"font-size:13px;color:var(--sw-text-secondary);margin-top:6px\">The amber tile is the one placed; its straps are drawn in gold. Ring: a strap must leave here. Cross: this edge must stay empty. Coral marks are broken before the move; gold marks are satisfied after it. Dashed outlines show the neighbours that decide it. Numbered tiles show a chain, in order: blue steps are forced, a coral number is where the what-if breaks.</div></div></div></div>\n<p class=\"help\" style=\"font-size:13px;color:var(--sw-text-secondary);text-align:center;margin:8px 0 0\">Assists: Full adds coral dots on loose strap ends and lightens fully joined tiles; Light keeps only loop colours; None hides all live feedback, but Check reports mismatched edges. Teal tiles are placed or look the same however they turn. Plum tiles are your own pins: they won’t rotate until unpinned. The board wraps at its edges.</p>\n<div style=\"display:flex;gap:10px;justify-content:center;margin-top:10px\"><button id=\"pm\" aria-pressed=\"false\">Pin mode</button><button id=\"ck\" style=\"display:none\">Check</button><button id=\"hn\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"color:var(--sw-warning);margin-top:2px;flex:none\"><path d=\"M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z\"/></svg> Hint</button><button id=\"sv\">Show solution</button></div>";
 
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function seedFrom(s){if(s==null||s==='')return null;if(s==='daily'){const d=new Date();s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -356,7 +356,7 @@ const ext=(p,q,e)=>{const L=dist(p,q);return[p[0]+(p[0]-q[0])/L*e,p[1]+(p[1]-q[1
 const J='stroke-linejoin="miter" stroke-miterlimit="6" fill="none"';
 const MARG=0.45;
 const OFFS=()=>{const o=[];for(const a of [-1,0,1])for(const b of [-1,0,1])o.push([a*N,b*N]);return o};
-const near=(t,o)=>Math.abs(t.x+o[0]-DC())<N/2+MARG+0.8&&Math.abs(t.y+o[1]-DC())<N/2+MARG+0.8;
+const near=(t,o,pad)=>{const b=N/2+MARG+(pad?2.6:0.8);return Math.abs(t.x+o[0]-DC())<b&&Math.abs(t.y+o[1]-DC())<b};
 function liveLoops(tiles,rot,distinct){
  const segAt=new Map(),ids=[],id=new Map();
  tiles.forEach((t,ci)=>{const n=t.n;t.tile.segs.forEach((s,si)=>{id.set(ci+':'+si,ids.length);ids.push(ci+':'+si);for(const lp of [s.a,s.b])segAt.set(ci+':'+(2*(((lp>>1)+rot[ci])%n)+(lp&1)),[ci,si]);});});
@@ -387,7 +387,7 @@ function tboard(tiles,rot,opt){const H=N/2*S,V=(N/2+MARG)*S,c=DC()*S;let base=''
  const sat=tiles.map((t,i)=>t.tile.segs.length>0&&[...Array(t.n).keys()].every(sl=>!has(i,sl)||has(t.nbr[sl][0],t.nbr[sl][1])));
  const fixedLook=tiles.map(t=>vOptions(t.tile).length<2);
  const lay=tiles.map((t,i)=>tlayers(t.tile,si=>opt.mini&&opt.hint&&opt.hint.i===i?'#FAC775':opt.colour?(lp.col.get(i+':'+si)||CREAM):CREAM,opt.weave));
- OFFS().forEach(o=>tiles.forEach((t,i)=>{if(!near(t,o))return;const X=(t.x+o[0])*S,Y=(t.y+o[1])*S,tt=`translate(${X.toFixed(2)},${Y.toFixed(2)})`,tr=`${tt} rotate(${360/t.n*rot[i]})`;
+ OFFS().forEach(o=>tiles.forEach((t,i)=>{if(!near(t,o,opt.pad))return;const X=(t.x+o[0])*S,Y=(t.y+o[1])*S,tt=`translate(${X.toFixed(2)},${Y.toFixed(2)})`,tr=`${tt} rotate(${360/t.n*rot[i]})`;
   const bgc=!opt.play?CBG:(opt.hint&&opt.hint.i===i)?'#5A4818':(opt.fixed.has(i)||fixedLook[i])?'#174241':(opt.pins&&opt.pins.has(i))?'#4A2443':(opt.shade&&sat[i])?'#24344C':CBG;base+=`<polygon transform="${tt}" points="${polyPts(t.type,.6)}" fill="${bgc}" stroke="${bgc}"/>`;
   if(opt.play)base+=`<polygon transform="${tr}" points="${polyPts(t.type)}" fill="none" stroke="${CGRD}"/>`;
   const {strands,pieces}=lay[i];const g=x=>`<g transform="${tr}">${x}</g>`;
@@ -400,7 +400,8 @@ function tboard(tiles,rot,opt){const H=N/2*S,V=(N/2+MARG)*S,c=DC()*S;let base=''
   let nub='';if(opt.nubs)for(let e=0;e<t.n;e++){if(!P[i][e])continue;const sl=(e+rot[i])%t.n,nb=t.nbr[sl];if(has(nb[0],nb[1]))continue;const M=ray(t.type,2*e).M;nub+=`<circle cx="${M[0].toFixed(1)}" cy="${M[1].toFixed(1)}" r="4.2" fill="#F0997B" stroke="${COUT}" stroke-width="1.2"/>`}
   if(nub)marks+=g(nub);
   if(!opt.mini&&!(opt.fixed.has(i)||fixedLook[i])){hits+=`<polygon data-i="${i}" transform="${tt}" points="${polyPts(t.type)}" fill="transparent" style="cursor:pointer"/>`;}
-  const hn=opt.hint;if(hn&&hn.nb.has(i))marks+=`<polygon transform="${tt}" points="${polyPts(t.type,-3)}" fill="none" stroke="#FAC775" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none"/>`;
+  const hn=opt.hint;const bd=hn&&hn.badges&&hn.badges.find(b=>b.j===i);if(bd){const bc=bd.bad?'#F0997B':'#7FC7F0';marks+=`<polygon transform="${tt}" points="${polyPts(t.type,-3)}" fill="none" stroke="${bc}" stroke-width="${opt.mini?S*.035:2}" pointer-events="none"/><circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${opt.mini?(S*.2).toFixed(1):13}" fill="${COUT}" stroke="${bc}" stroke-width="${opt.mini?S*.04:2.5}" pointer-events="none"/><text x="${X.toFixed(1)}" y="${(Y+(opt.mini?S*.085:5.5)).toFixed(1)}" text-anchor="middle" font-size="${opt.mini?(S*.24).toFixed(1):15}" font-weight="600" font-family="system-ui,sans-serif" fill="${bc}" pointer-events="none">${String(bd.l).replace(/[①-⑳]/,ch=>ch.charCodeAt(0)-0x245F)}</text>`}
+  if(hn&&hn.nb.has(i))marks+=`<polygon transform="${tt}" points="${polyPts(t.type,-3)}" fill="none" stroke="#FAC775" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none"/>`;
   if(hn&&hn.i===i){
    hn.marks.forEach(m=>{const a=TYPES[t.type].phi(m.sl),ap=TYPES[t.type].ap(),ok=has(i,m.sl)===m.v,mc=ok?'#FAC775':'#F0997B',x=X+ap*Math.cos(a),y=Y+ap*Math.sin(a),xo=X+(ap+10)*Math.cos(a),yo=Y+(ap+10)*Math.sin(a);
     marks+=m.v?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="none" stroke="${mc}" stroke-width="3" pointer-events="none"/>`:`<g stroke="${mc}" stroke-width="3" stroke-linecap="round" pointer-events="none"><line x1="${xo-5}" y1="${yo-5}" x2="${xo+5}" y2="${yo+5}"/><line x1="${xo-5}" y1="${yo+5}" x2="${xo+5}" y2="${yo-5}"/></g>`})}}));
@@ -417,7 +418,7 @@ function draw(){const ok=solved(),fin=SHOW||ok,rot=fin?PZ.tiles.map(()=>0):ROT,a
  const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',play:!fin,nubs:as==='full',shade:as==='full',fixed:FIX,pins:PIN,weave:fin,hint:fin?null:HN});$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;
  $('lc').textContent=as==='none'&&!fin?`Target: ${PZ.K} loops`:`Closed loops ${r.closed} / ${PZ.K}`;$('lc').style.color=(as!=='none'||fin)&&r.closed===PZ.K?'var(--sw-success)':'';
  $('jn').textContent=fin?'':(as==='full'?`Joined tiles ${r.sat} / ${r.total}`:`Taps ${TAPS} · par ${PAR}`)+(PIN.size?` · pinned ${PIN.size}`:'');
- $('meta').textContent=`${PZ.group} · ${DESC[PZ.group]}`+(PZ.globalTiles?` · ${PZ.globalTiles} tiles need global reasoning`:' · solvable by local matching');
+ $('meta').textContent=`${PZ.group} · ${DESC[PZ.group]}`+(PZ.grade.whatIfs?` · global logic: ${PZ.grade.whatIfs>1?PZ.grade.whatIfs+' what-ifs, each':'1 what-if,'} ≤ ${PZ.grade.maxChain} step${PZ.grade.maxChain>1?'s':''}`:' · local logic: matching neighbours is enough')+(PZ.grade.added.length?` · ${PZ.grade.added.length} extra tile${PZ.grade.added.length>1?'s':''} placed to keep chains short`:'');
  const extra=[HINTS?`${HINTS} hint${HINTS>1?'s':''}`:'',CHECKS?`${CHECKS} check${CHECKS>1?'s':''}`:''].filter(Boolean).join(', ');
  $('st').textContent=SHOW?'Showing solution':ok?`Solved in ${TAPS} taps (par ${PAR})`+(extra?` · ${extra}`:''):CHK||(PMODE?'Pin mode: tap tiles to pin or unpin':'Tap to rotate · shift-click or long-press to pin');$('st').style.color=!SHOW&&ok?'var(--sw-success)':'';
  $('ck').style.display=as==='none'&&!fin?'':'none';
@@ -425,8 +426,9 @@ function draw(){const ok=solved(),fin=SHOW||ok,rot=fin?PZ.tiles.map(()=>0):ROT,a
 function step(i,dir){const t=PZ.tiles[i].tile,o=vOptions(t),ks=o.map(k=>vKey(t,k)),cur=ks.indexOf(vKey(t,ROT[i]));ROT[i]=o[(cur+dir+o.length)%o.length];TAPS++;CHK='';HN=null;$('why').style.display='none';draw()}
 function newPuzzle(){$('st').textContent='Generating…';
  setTimeout(()=>{setSize(+$('sz').value);const g=$('grp').value,hard=$('dif').value==='hard',t0=Date.now();let best=null,tries=0;
-  while(true){const z=makePuzzle(g,.75,.6);const score=(z.K>=3?1000:z.K*100)+(hard?z.globalTiles:-z.globalTiles);if(!best||score>best.s)best={z,s:score};
-   if(best.z.K>=3&&(hard?best.z.globalTiles>=Math.min(5,N+1):best.z.globalTiles===0))break;if(SEEDED?++tries>=40:Date.now()-t0>2500)break}
+  while(true){const z=makePuzzle(g,.75,.6);if(!(hard&&z.globalTiles===0)){z.grade=grade(z.tiles,z.K,z.locks);if(z.grade.added.length){z.locks=z.grade.locks;z.globalTiles=solve(z.tiles,z.K,z.locks).globalTiles}}
+   if(z.grade){const ok=z.grade.ok,glob=ok&&z.grade.whatIfs>0;const score=(z.K>=3?1000:z.K*100)+(ok?500:0)+(hard?(glob?200:0)+z.globalTiles:-z.globalTiles);if(!best||score>best.s)best={z,s:score}}
+   if(best&&best.z.K>=3&&best.z.grade.ok&&(hard?best.z.grade.whatIfs>0:best.z.globalTiles===0))break;if((SEEDED?++tries>=100:Date.now()-t0>4000)&&best)break}
   PZ=best.z;SHOW=false;HN=null;PIN=new Set();TAPS=0;HINTS=0;CHECKS=0;CHK='';$('why').style.display='none';
   const free=PZ.tiles.map((t,i)=>!PZ.locks.has(i)&&vOptions(t.tile).length>1?i:-1).filter(i=>i>=0);
   FIX=new Set(PZ.locks);shuffle(free).slice(0,Math.round(free.length*+$('gv').value)).forEach(i=>FIX.add(i));
@@ -436,53 +438,135 @@ const DIRW=['right','bottom-right','bottom','bottom-left','left','top-left','top
 const slotDir=(t,sl)=>{const a=TYPES[t.type].phi(sl);return DIRW[((Math.round(a/(Math.PI/4))%8)+8)%8]};
 const TN={oct:'octagon',sq:'square'};
 const listJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function explainHint(T,FIX,ROT,K){
- const n=T.length,P=T.map(portsOf),sig=(i,k,sl)=>P[i][(sl-k+T[i].n)%T[i].n];
- const isRight=i=>vKey(T[i].tile,ROT[i])===vKey(T[i].tile,0);
- let dom=T.map((t,i)=>FIX.has(i)?[0]:vOptions(t.tile));const info=new Map();
- for(let r=1;r<=60;r++){const nd=dom.map(d=>d.slice());let ch=false;
-  for(let i=0;i<n;i++){if(dom[i].length<2)continue;const t=T[i];
+const LMAX=2;
+function prop(T,P,dom,seed){const sig=(i,k,sl)=>P[i][(sl-k+T[i].n)%T[i].n];dom=dom.map(d=>d.slice());
+ const when=new Map(),cause=new Map(),info=new Map(),ev=new Map();seed.forEach(i=>when.set(i,0));
+ for(let r=1;r<=120;r++){const nd=dom.map(d=>d.slice());let ch=false;
+  for(let i=0;i<T.length;i++){const t=T[i];
    const allowed=t.nbr.map(([j,sj])=>new Set(dom[j].map(kj=>sig(j,kj,sj))));
    const f=dom[i].filter(k=>allowed.every((S,sl)=>S.has(sig(i,k,sl))));
-   if(f.length<dom[i].length){nd[i]=f;ch=true;if(f.length===1&&!info.has(i))info.set(i,{round:r,allowed,prev:dom.map(d=>d.length),opts:dom[i].slice()})}}
+   if(f.length===dom[i].length)continue;
+   const cs=cause.get(i)||new Set();
+   for(const k of dom[i]){if(f.includes(k))continue;let pick=-1,best=1e9;
+    for(let sl=0;sl<t.n;sl++){if(allowed[sl].has(sig(i,k,sl)))continue;const j=t.nbr[sl][0];if(when.has(j)&&when.get(j)<r&&when.get(j)<best){best=when.get(j);pick=j}}
+    if(pick>=0)cs.add(pick)}
+   const ecs=new Set();for(const k of dom[i]){if(f.includes(k))continue;let pick=-1,best=1e9;for(let sl=0;sl<t.n;sl++){if(allowed[sl].has(sig(i,k,sl)))continue;const j=t.nbr[sl][0];if(when.has(j)&&when.get(j)<r&&when.get(j)<best){best=when.get(j);pick=j}}if(pick>=0)ecs.add(pick)}if(!ev.has(i))ev.set(i,[]);ev.get(i).push({r,cs:ecs});cause.set(i,cs);nd[i]=f;ch=true;if(!when.has(i))when.set(i,r);
+   if(f.length===1&&!info.has(i))info.set(i,{round:r,allowed,prev:dom.map(d=>d.length),opts:dom[i].slice()});
+   if(!f.length)return{dom:nd,dead:i,when,cause,info,ev}}
   dom=nd;if(!ch)break}
- const build=i=>{const I=info.get(i),t=T[i];
+ return{dom,dead:-1,when,cause,info,ev}}
+function closure(R,end,root){const need=new Map([[end,1e9]]),q=[end];
+ while(q.length){const x=q.pop(),L=need.get(x);for(const e of R.ev.get(x)||[]){if(e.r>L)continue;for(const c of e.cs){if(c===root)continue;if(!need.has(c)||need.get(c)<e.r-1){need.set(c,e.r-1);q.push(c)}}}}
+ const tm=new Map();need.forEach((L,x)=>{let m=0;for(const e of R.ev.get(x)||[])if(e.r<=L)m=Math.max(m,e.r);tm.set(x,x===end?1e9:m)});
+ const out=[...need.keys()].sort((a,b)=>tm.get(a)-tm.get(b));R.tm=tm;R.need=need;if(root<0)out.pop();return out}
+function refOf(R,j,chain,root){const L=R.need.get(j),pos=chain.indexOf(j);let best=null;for(const e of R.ev.get(j)||[]){if(e.r>L)continue;for(const c of e.cs){const p=chain.indexOf(c);if(p>=0&&p<pos&&(best===null||p>chain.indexOf(best)))best=c}}return best===null?root:best}
+function whatIf(T,P,dom,i,k,K){const d=dom.map(x=>x.slice());d[i]=[k];const R=prop(T,P,d,[i]);
+ if(R.dead>=0){const ch=closure(R,R.dead,i);return{kind:'dead',k,chain:ch,cost:ch.length,R}}
+ if(R.dom.every(x=>x.length===1)){const lc=loopCount(T,R.dom.map(x=>x[0]));if(lc!==K){const ch=[...R.when.keys()].filter(j=>j!==i).sort((a,b)=>R.when.get(a)-R.when.get(b));return{kind:'loops',k,lc,chain:ch,cost:ch.length,R}}}
+ return null}
+function bestWhatIf(T,P,dom,K,ok){let best=null;
+ for(let i=0;i<T.length;i++){if(dom[i].length<2||!ok(i))continue;const t=T[i].tile,alts=dom[i].filter(k=>vKey(t,k)!==vKey(t,0));const ws=[];let cost=0,fail=false;
+  for(const k of alts){const w=whatIf(T,P,dom,i,k,K);if(!w){fail=true;break}ws.push(w);cost=Math.max(cost,w.cost);if(best&&cost>best.cost){fail=true;break}}
+  if(fail)continue;if(!best||cost<best.cost||(cost===best.cost&&ws.length<best.ws.length))best={i,ws,cost}}
+ return best}
+function grade(T,K,locks0){const P=T.map(portsOf),locks=new Set(locks0),known=new Set(locks0),added=[];let maxChain=0,whatIfs=0,maxFwd=0;
+ const mk=()=>T.map((t,i)=>known.has(i)?[0]:vOptions(t.tile));
+ const done=()=>T.every((t,i)=>known.has(i)||vOptions(t.tile).length<2);
+ const fwdBest=B=>{let b=null;for(const i of B.info.keys()){if(known.has(i))continue;const L=closure(B,i,-1).length+1;if(!b||L<b.L)b={i,L}}return b};
+ const step=()=>{const B=prop(T,P,mk(),[]);const f=fwdBest(B);if(f&&f.L<=LMAX)return{kind:'f',i:f.i,L:f.L,B,f};
+  const w=B.dom.some((d,i)=>!known.has(i)&&d.length>1)?bestWhatIf(T,P,B.dom,K,i=>!known.has(i)):null;if(w&&w.cost<=LMAX)return{kind:'w',i:w.i,L:w.cost,B,f,w};return{kind:'x',B,f,w}};
+ for(let g=0;g<600;g++){if(done())return{ok:true,maxChain,maxFwd,whatIfs,locks,added};
+  const s=step();
+  if(s.kind==='f'){known.add(s.i);maxFwd=Math.max(maxFwd,s.L);continue}
+  if(s.kind==='w'){known.add(s.i);maxChain=Math.max(maxChain,s.L);whatIfs++;continue}
+  const cand=new Set();if(s.f){closure(s.B,s.f.i,-1).forEach(j=>cand.add(j));cand.add(s.f.i)}if(s.w)s.w.ws.forEach(x=>x.chain.forEach(j=>cand.add(j)));
+  if(!cand.size)T.forEach((t,j)=>{if(!known.has(j)&&vOptions(t.tile).length>1)cand.add(j)});
+  let pick=null;for(const j of cand){if(known.has(j)||vOptions(T[j].tile).length<2)continue;known.add(j);const s2=done()?{kind:'f',L:0}:step();known.delete(j);
+   const v=s2.kind==='w'?3:s2.kind==='f'?2:-((s2.w&&s2.w.cost)||(s2.f&&s2.f.L)||99)/100;if(!pick||v>pick.v)pick={j,v}}
+  if(!pick)return{ok:false,maxChain,maxFwd,whatIfs,locks,added};
+  locks.add(pick.j);known.add(pick.j);added.push(pick.j)}
+ return{ok:false,maxChain,maxFwd,whatIfs,locks,added}}
+
+const CIRC=['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+const REL={right:'to the right of',left:'to the left of',top:'above',bottom:'below','top-right':'up and right of','top-left':'up and left of','bottom-right':'down and right of','bottom-left':'down and left of'};
+const nbDir=(a,b)=>{const t=PZ.tiles[a];const sl=t.nbr.findIndex(([j])=>j===b);return sl<0?'next to':REL[slotDir(t,sl)]};
+const turnTxt=(k,n)=>k<=n/2?`${Math.round(k*360/n)}° anticlockwise`:`${Math.round((n-k)*360/n)}° clockwise`;
+function explainHint(T,FIX,ROT,K,PINS){
+ const n=T.length,P=T.map(portsOf),sig=(i,k,sl)=>P[i][(sl-k+T[i].n)%T[i].n];
+ const isRight=i=>vKey(T[i].tile,ROT[i])===vKey(T[i].tile,0);
+ PINS=PINS||new Set();const good=new Set([...PINS].filter(i=>!FIX.has(i)&&isRight(i))),bad=[...PINS].filter(i=>!FIX.has(i)&&!isRight(i));
+ const base=new Set([...FIX,...good]),conf=[];
+ const mk=F=>T.map((t,i)=>F.has(i)?[0]:vOptions(t.tile));
+ const label=(j,nm)=>FIX.has(j)?`the placed ${nm} there`:good.has(j)?`your pinned ${nm} there`:conf.includes(j)?`the ${nm} there, just locked in,`:`the ${nm} there`;
+ const story=(R,chain,root,rootName,num)=>{const refT=j=>refOf(R,j,chain,root);const ref=j=>{const c=refT(j);return c===root?rootName:num.get(c)};
+  return chain.map((j,q)=>{const u=T[j],last=q===chain.length-1&&R.dead===j,where=`the ${TN[u.type]} ${nbDir(refT(j),j)} ${ref(j)}`;
+   return last?`${num.get(j)} ${where} is left with no orientation that fits`:`${num.get(j)} ${where} is ${R.dom[j].length===1?'forced':'narrowed down'}`}).join(', then ')};
+ const edgeWhy=(i,k,doms,sls)=>sls.map(sl=>{const t=T[i],[j,sj]=t.nbr[sl],u=T[j],nm=TN[u.type],dir=slotDir(t,sl),full=vOptions(u.tile).length,v=!sig(i,k,sl);
+   const vals=new Set(doms[j].map(kj=>sig(j,kj,sj)));let how;
+   if(!u.tile.segs.length)how=`${label(j,nm)} is blank`;
+   else if(FIX.has(j)||good.has(j)||conf.includes(j))how=`${label(j,nm)} ${v?'has a strap ending on that edge':'has no strap on that side'}`;
+   else if(full===1)how=`the ${nm} there looks the same every way round and ${v?'always':'never'} has a strap on that side`;
+   else how=`the ${nm} there ${v?'has a strap on that side whichever way it turns':'never has a strap on that side, whichever way it turns'}`;
+   return {sl,v,j,txt:`Its ${dir} edge ${v?'is empty, but a strap must leave there':'has a strap, but that edge must stay empty'}: ${how}.`}});
+ // 1. wrong pins that the known tiles already rule out
+ let bp=null;
+ for(const p of bad){const d=mk(base);if(!d[p].includes(ROT[p]))d[p].push(ROT[p]);d[p]=[ROT[p]];const R=prop(T,P,d,[p]);if(R.dead<0)continue;
+  const chain=closure(R,R.dead,p).filter(j=>j!==p);if(chain.length>LMAX)continue;if(!bp||chain.length<bp.chain.length)bp={p,R,chain}}
+ if(bp){const {p,R,chain}=bp,t=T[p],tn=TN[t.type];
+  if(!chain.length){const d0=mk(base);const sls=[...Array(t.n).keys()].filter(sl=>{const [j,sj]=t.nbr[sl];return !d0[j].some(kj=>sig(j,kj,sj)===sig(p,ROT[p],sl))});const ex=edgeWhy(p,ROT[p],d0,sls);
+   return{i:p,kind:'badpin',badges:[],confirm:[],marks:ex.map(e=>({sl:e.sl,v:e.v,j:e.j})),txt:`Your pinned ${tn} can't sit the way it is. `+ex.map(e=>e.txt).join(' ')+` It's now unpinned; turn it until ${ex.length>1?'those edges match':'that edge matches'}.`}}
+  const num=new Map(chain.map((j,q)=>[j,CIRC[q]||'#'+(q+1)]));const endsAtPin=R.dead===p;
+  return{i:p,kind:'badpin',R,chain,badges:chain.map((j,q)=>({j,l:num.get(j),bad:!endsAtPin&&q===chain.length-1})),confirm:[],marks:[],
+   txt:`Your pinned ${tn} can't sit the way it is: chain of ${chain.length} step${chain.length>1?'s':''}. Keep the placed tiles and your correct pins, and leave this ${tn} as pinned. Then ${story(R,chain,p,`this ${tn}`,num)}${endsAtPin?`, and that leaves no room for this ${tn} as pinned`:''}. It's now unpinned; the "Chain" view shows the clash.`}}
+ // 2. forward deductions, locking in tiles the player already has right to keep chains short
+ let F=new Set(base),B=null,fw=null;
+ for(let g=0;g<200;g++){B=prop(T,P,mk(F),[]);let c=null,r=null;
+  for(const i of B.info.keys()){if(F.has(i))continue;const L=closure(B,i,-1).length;if(isRight(i)){if(!r||L<r.L)r={i,L}}else if(!c||L<c.L)c={i,L}}
+  if(c&&c.L<LMAX){fw=c.i;break}
+  if(r&&r.L<LMAX){F.add(r.i);conf.push(r.i);continue}
+  break}
+ const lead=conf.length?`First, ${conf.length} tile${conf.length>1?'s':''} you already have right ${conf.length>1?'are':'is'} locked in (now teal). `:'';
+ if(fw!==null){const i=fw,I=B.info.get(i),t=T[i];const pre=closure(B,i,-1);const num=new Map(pre.map((j,q)=>[j,CIRC[q]||'#'+(q+1)]));
   const cons=[];I.allowed.forEach((S,sl)=>{if(S.size===1)cons.push({sl,v:[...S][0]})});
   let left=I.opts.filter(k=>vKey(t.tile,k)!==vKey(t.tile,0));const used=[];
-  const rank=c=>{const j=t.nbr[c.sl][0];return FIX.has(j)?0:vOptions(T[j].tile).length===1?1:I.prev[j]===1?2:3};
+  const rank=c=>{const j=t.nbr[c.sl][0];return F.has(j)?0:vOptions(T[j].tile).length===1?1:I.prev[j]===1?2:3};
   while(left.length){let best=null,bk=[];for(const c of cons){if(used.includes(c))continue;const el=left.filter(k=>sig(i,k,c.sl)!==c.v);if(el.length>bk.length||(el.length===bk.length&&el.length&&rank(c)<rank(best))){best=c;bk=el}}if(!best)break;used.push(best);left=left.filter(k=>!bk.includes(k))}
   const desc=c=>{const [j]=t.nbr[c.sl],u=T[j],nm=TN[u.type],dir=slotDir(t,c.sl),full=vOptions(u.tile).length;let who,how;
    if(!u.tile.segs.length){who=`the ${nm} there`;how='is blank'}
-   else if(FIX.has(j)){who=`the placed ${nm} there`;how=c.v?'has a strap ending on that edge':'has no strap on that side'}
+   else if(F.has(j)){who=label(j,nm);how=c.v?'has a strap ending on that edge':'has no strap on that side'}
    else if(full===1){who=`the ${nm} there looks the same every way round and`;how=c.v?'always has a strap on that side':'never has a strap on that side'}
-   else if(I.prev[j]===1){who=`the ${nm} there, which is already forced,`;how=c.v?'has a strap ending on that edge':'has no strap on that side'}
-   else if(I.prev[j]<full){who=`the ${nm} there`;how=c.v?'has a strap on that side in every orientation still open to it':'has no strap on that side in any orientation still open to it'}
+   else if(num.has(j)){who=`the ${nm} there (${num.get(j)}), which the chain has ${I.prev[j]===1?'forced':'narrowed'},`;how=c.v?(I.prev[j]===1?'has a strap ending on that edge':'has a strap on that side in every orientation still open to it'):(I.prev[j]===1?'has no strap on that side':'has no strap on that side in any orientation still open to it')}
    else{who=`the ${nm} there`;how=c.v?'has a strap on that side whichever way it turns':'never has a strap on that side, whichever way it turns'}
    return c.v?`A strap must leave through its ${dir} edge: ${who} ${how}.`:`Its ${dir} edge must stay empty: ${who} ${how}.`};
   const cnt=used.length===1?'that edge':used.length===2?'both edges':`all ${used.length} of those edges`;
-  const score=I.round*10+used.length+used.reduce((a,c)=>a+rank(c),0)*0.5;
-  return{i,score,txt:`This ${TN[t.type]} can only sit one way. `+used.map(desc).join(' ')+` Of its ${I.opts.length} possible orientations, only this one fits ${cnt}.`,marks:used.map(c=>({sl:c.sl,v:c.v,j:t.nbr[c.sl][0]}))}};
- const cands=[...info.keys()].filter(i=>!isRight(i)).map(build).sort((a,b)=>a.score-b.score);
- if(cands.length)return cands[0];
- const wrong=[...Array(n).keys()].filter(i=>!FIX.has(i)&&!isRight(i)&&dom[i].length>1);
- for(const i of shuffle(wrong)){let dead=0,loops=[],ok=true;
-  for(const k of dom[i]){if(vKey(T[i].tile,k)===vKey(T[i].tile,0))continue;const d2=dom.map(d=>d.slice());d2[i]=[k];
-   if(!propagateDom(T,P,d2)){dead++;continue}
-   if(d2.every(d=>d.length===1)){const lc=loopCount(T,d2.map(d=>d[0]));if(lc!==K){loops.push(lc);continue}}
-   ok=false;break}
-  if(!ok)continue;const t=T[i];const parts=[];
-  if(dead)parts.push(`${dead===1?'one other orientation':dead+' other orientations'} set off a chain of forced moves that leaves a strap with nowhere to go`);
-  if(loops.length)parts.push(`${loops.length===1?'one other orientation':loops.length+' others'} would close the pattern into ${listJoin([...new Set(loops)].map(String))} loop${loops.length===1&&loops[0]===1?'':'s'} instead of ${K}`);
-  return{i,txt:`No tile can be settled by its neighbours alone right now, so this one needs a what-if. Try turning this ${TN[t.type]} any other way: ${listJoin(parts)}. Only this orientation survives.`,marks:[]}}
- if(!wrong.length)return null;
- const i=wrong[0];return{i,txt:`This ${TN[T[i].type]} can't be settled by its neighbours or a single what-if yet; it needs a longer chain of reasoning. Here is its correct orientation.`,marks:[]}}
-function hint(){if(!PZ||solved())return;const H=explainHint(PZ.tiles,FIX,ROT,PZ.K);if(!H)return;
- const before=ROT.slice(),fixBefore=new Set(FIX),t=PZ.tiles[H.i];
- ROT[H.i]=0;FIX.add(H.i);PIN.delete(H.i);HINTS++;CHK='';HN={i:H.i,marks:H.marks,nb:new Set(H.marks.map(m=>m.j))};
- const vb=`${(t.x*S-1.35*S).toFixed(1)} ${(t.y*S-1.35*S).toFixed(1)} ${(2.7*S).toFixed(1)} ${(2.7*S).toFixed(1)}`;
- const mini=(rot,fx)=>`<svg viewBox="${vb}" width="150" height="150" style="border-radius:8px;background:${CBG};display:block">${tboard(PZ.tiles,rot,{colour:false,play:true,mini:true,nubs:false,shade:false,fixed:fx,pins:new Set(),weave:false,hint:HN})}</svg>`;
- $('wbA').innerHTML=mini(before,fixBefore);$('wbB').innerHTML=mini(ROT,FIX);
- const b=before[H.i],n=t.n,turn=b===0?'':b<=n/2?` It turned ${b} step${b>1?'s':''} anticlockwise (${Math.round(b*360/n)}°).`:` It turned ${n-b} step${n-b>1?'s':''} clockwise (${Math.round((n-b)*360/n)}°).`;
+  const okPre=pre.filter(j=>B.dom[j].length===1&&isRight(j));let head=`This ${TN[t.type]} can only sit one way. `;
+  if(pre.length){const steps=pre.map(j=>{const ref=refOf(B,j,pre,-2);return `${num.get(j)} the ${TN[T[j].type]}`+(ref!==-2?` ${nbDir(ref,j)} ${num.get(ref)}`:(nbDir(i,j)!=='next to'?` ${nbDir(i,j)} this one`:''))});
+   head=`Chain of ${pre.length+1} steps. Neighbours alone don't settle this ${TN[t.type]}; it comes at the end of a chain of deductions: ${listJoin(steps)}, then this one. `+(okPre.length?`You already have ${listJoin(okPre.map(j=>num.get(j)))} right, so ${okPre.length>1?'they are':'it is'} now marked as placed. `:'')}
+  return{i,kind:'fwd',confirm:[...conf,...okPre],badges:pre.map(j=>({j,l:num.get(j)})),txt:lead+head+used.map(desc).join(' ')+` Of its ${I.opts.length} possible orientations, only this one fits ${cnt}.`,marks:used.map(c=>({sl:c.sl,v:c.v,j:t.nbr[c.sl][0]}))}}
+ // 3. what-if
+ const W=B.dom.some((d,i)=>!F.has(i)&&d.length>1)?bestWhatIf(T,P,B.dom,K,i=>!F.has(i)):null;
+ if(W){const i=W.i,t=T[i],tn=TN[t.type],w=W.ws.reduce((a,b)=>b.cost>a.cost?b:a);
+  const num=new Map(w.chain.map((j,q)=>[j,CIRC[q]||'#'+(q+1)]));const R=w.R;closure(R,R.dead>=0?R.dead:w.chain[w.chain.length-1],i);
+  const st=w.kind==='dead'?story(R,w.chain,i,'this one',num)+'.':`every remaining tile is forced in turn (${w.chain.length} of them), and the finished pattern has ${w.lc} loop${w.lc===1?'':'s'} instead of ${K}.`;
+  const others=W.ws.filter(x=>x!==w),om=Math.max(0,...others.map(x=>x.cost)),oth=others.length?` ${others.length===1?'The other wrong orientation':`The other ${others.length} wrong orientations`} also break${others.length===1?'s':''}${others.some(x=>x.kind==='loops')?' (some only at the loop count)':''}, within ${om} step${om===1?'':'s'}.`:'';
+  const pre=isRight(i)?`You already have this ${tn} right; here's why it can't be anything else. `:'';
+  return{i,kind:'whatif',cost:W.cost,w,badges:w.chain.map((j,q)=>({j,l:num.get(j),bad:w.kind==='dead'&&q===w.chain.length-1})),confirm:conf.slice(),
+   txt:lead+pre+`What-if: chain of ${W.cost} step${W.cost>1?'s':''}. No tile is settled by its neighbours alone right now. Suppose this ${tn} sat ${turnTxt(w.k,t.n)} from where it belongs (the "What if" view): ${st}${oth} Only the orientation shown in "After" survives.`+(W.cost>LMAX?' This is a longer chain than this puzzle should need.':''),marks:[]}}
+ const wrong=[...Array(n).keys()].filter(i=>!F.has(i)&&!isRight(i));if(!wrong.length)return conf.length?{i:conf[conf.length-1],kind:'fwd',confirm:conf,badges:[],marks:[],txt:lead}:null;
+ const i=wrong[0];return{i,kind:'reveal',badges:[],confirm:conf.slice(),txt:lead+`This ${TN[T[i].type]} can't be settled by its neighbours or by a single what-if yet; here is its correct orientation.`,marks:[]}}
+function hint(){if(!PZ||solved())return;const H=explainHint(PZ.tiles,FIX,ROT,PZ.K,PIN);if(!H)return;
+ const before=ROT.slice(),fixBefore=new Set(FIX),t=PZ.tiles[H.i],BP=H.kind==='badpin';
+ if(BP)PIN.delete(H.i);else{ROT[H.i]=0;FIX.add(H.i);PIN.delete(H.i)}
+ H.confirm.forEach(j=>{FIX.add(j);PIN.delete(j)});HINTS++;CHK='';HN={i:H.i,marks:H.marks,nb:new Set(H.marks.map(m=>m.j)),badges:H.badges};
+ const wr=v=>((v+N/2)%N+N)%N-N/2;let x0=-1.35,x1=1.35,y0=-1.35,y1=1.35;H.badges.forEach(({j})=>{const u=PZ.tiles[j],dx=wr(u.x-t.x),dy=wr(u.y-t.y);x0=Math.min(x0,dx-.85);x1=Math.max(x1,dx+.85);y0=Math.min(y0,dy-.85);y1=Math.max(y1,dy+.85)});const sp=Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2,px=Math.min(230,Math.round(150*sp/2.7));
+ const vb=`${((t.x+cx-sp/2)*S).toFixed(1)} ${((t.y+cy-sp/2)*S).toFixed(1)} ${(sp*S).toFixed(1)} ${(sp*S).toFixed(1)}`;
+ const mini=(rot,fx,hn)=>`<svg viewBox="${vb}" width="${px}" height="${px}" style="border-radius:8px;background:${CBG};display:block">${tboard(PZ.tiles,rot,{colour:false,play:true,mini:true,pad:true,nubs:false,shade:false,fixed:fx,pins:new Set(),weave:false,hint:hn||HN})}</svg>`;
+ $('wbA').innerHTML=mini(before,fixBefore);$('wcA').textContent=BP?'Your pin':'Before';$('wfB').style.display=BP?'none':'';$('wAr').style.display=BP?'none':'';if(!BP)$('wbB').innerHTML=mini(ROT,FIX);
+ const chainView=(R,chain,rot0)=>{const w2=rot0.slice();chain.forEach(j=>{if(R.dom[j].length===1)w2[j]=R.dom[j][0]});return w2};
+ if(H.kind==='whatif'){const w2=chainView(H.w.R,H.w.chain,ROT);w2[H.i]=H.w.k;$('wbC').innerHTML=mini(w2,FIX,{...HN,marks:[]});$('wcC').textContent='What if';$('wfC').style.display=''}
+ else if(BP&&H.chain&&H.chain.length){$('wbC').innerHTML=mini(chainView(H.R,H.chain,ROT),FIX,{...HN,marks:[]});$('wcC').textContent='Chain';$('wfC').style.display=''}
+ else $('wfC').style.display='none';
+ const b=before[H.i],n=t.n,turn=BP||b===0?'':b<=n/2?` It turned ${b} step${b>1?'s':''} anticlockwise (${Math.round(b*360/n)}°).`:` It turned ${n-b} step${n-b>1?'s':''} clockwise (${Math.round((n-b)*360/n)}°).`;
  $('whyt').textContent=H.txt+turn;$('why').style.display='block';draw()}
 const tileAt=e=>{const a=e.target.getAttribute&&e.target.getAttribute('data-i');return a===null||a===undefined?-1:+a};
 function togglePin(i){PIN.has(i)?PIN.delete(i):PIN.add(i);HN=null;$('why').style.display='none';draw()}
@@ -501,7 +585,7 @@ function reseed(){const sd=seedFrom(host.getAttribute('seed'));SEEDED=sd!==null;
   RAND=SEEDED?mulberry32(seedFrom(sd+'|'+$('sz').value+$('grp').value+$('dif').value+$('gv').value)):Math.random}
 const _draw=draw;let solvedFired=false;
 draw=function(){_draw();if(PZ&&!SHOW&&solved()&&!solvedFired){solvedFired=true;host.dispatchEvent(new CustomEvent('strapwork-solved',{bubbles:true,composed:true,detail:{taps:TAPS,par:PAR,hints:HINTS,checks:CHECKS,size:N,symmetry:PZ.group,loops:PZ.K,seed:host.getAttribute('seed')}}))}};
-const _np=newPuzzle;newPuzzle=function(){reseed();solvedFired=false;_np()};
+const _np=newPuzzle;let npT=null;newPuzzle=function(){solvedFired=false;clearTimeout(npT);npT=setTimeout(()=>{reseed();_np()},50)};
 $('nw').onclick=()=>{if(host.hasAttribute('seed')){host.removeAttribute('seed');return}newPuzzle()};
 ['sz','grp','dif','gv'].forEach(id=>$(id).onchange=newPuzzle);
 return{newPuzzle,draw,set(id,v){if(v!=null&&$(id).querySelector('option[value="'+v+'"]'))$(id).value=v}};
