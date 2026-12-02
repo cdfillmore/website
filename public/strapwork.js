@@ -389,7 +389,7 @@ function tboard(tiles,rot,opt){const H=N/2*S,V=(N/2+MARG)*S,c=DC()*S;let base=''
  const lay=tiles.map((t,i)=>tlayers(t.tile,si=>opt.mini&&opt.hint&&opt.hint.i===i?'#FAC775':opt.colour?(lp.col.get(i+':'+si)||CREAM):CREAM,opt.weave));
  OFFS().forEach(o=>tiles.forEach((t,i)=>{if(!near(t,o,opt.pad))return;const X=(t.x+o[0])*S,Y=(t.y+o[1])*S,tt=`translate(${X.toFixed(2)},${Y.toFixed(2)})`,tr=`${tt} rotate(${360/t.n*rot[i]})`;
   const bgc=!opt.play?CBG:(opt.hint&&opt.hint.i===i)?'#5A4818':(opt.fixed.has(i)||fixedLook[i])?'#174241':(opt.pins&&opt.pins.has(i))?'#4A2443':(opt.shade&&sat[i])?'#24344C':CBG;base+=`<polygon transform="${tt}" points="${polyPts(t.type,.6)}" fill="${bgc}" stroke="${bgc}"/>`;
-  if(opt.play)base+=`<polygon transform="${tr}" points="${polyPts(t.type)}" fill="none" stroke="${CGRD}"/>`;
+  if(opt.play||opt.grid)base+=`<polygon transform="${tr}" points="${polyPts(t.type)}" fill="none" stroke="${CGRD}"/>`;
   const {strands,pieces}=lay[i];const g=x=>`<g transform="${tr}">${x}</g>`;
   L[0]+=g(strands.map(([d])=>`<path d="${d}" stroke="${COUT}" stroke-width="8" ${J}/>`).join(''));
   L[1]+=g(strands.map(([d,col])=>`<path d="${d}" stroke="${col}" stroke-width="4.5" ${J}/>`).join(''));
@@ -415,7 +415,7 @@ let PZ=null,ROT=[],SHOW=false,FIX=new Set(),HN=null,PIN=new Set(),PMODE=false,LP
 const $=id=>root.getElementById(id);
 const solved=()=>PZ.tiles.every((t,i)=>vKey(t.tile,ROT[i])===vKey(t.tile,0));
 function draw(){const ok=solved(),fin=SHOW||ok,rot=fin?PZ.tiles.map(()=>0):ROT,as=$('as').value;
- const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',play:!fin,nubs:as==='full',shade:as==='full',fixed:FIX,pins:PIN,weave:fin,hint:fin?null:HN});$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;
+ const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',play:!fin,nubs:as==='full',shade:as==='full',fixed:FIX,pins:PIN,weave:fin,grid:true,hint:fin?null:HN});$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;
  $('lc').textContent=as==='none'&&!fin?`Target: ${PZ.K} loops`:`Closed loops ${r.closed} / ${PZ.K}`;$('lc').style.color=(as!=='none'||fin)&&r.closed===PZ.K?'var(--sw-success)':'';
  $('jn').textContent=fin?'':(as==='full'?`Joined tiles ${r.sat} / ${r.total}`:`Taps ${TAPS} · par ${PAR}`)+(PIN.size?` · pinned ${PIN.size}`:'');
  $('meta').textContent=`${PZ.group} · ${DESC[PZ.group]}`+(PZ.grade.whatIfs?` · global logic: ${PZ.grade.whatIfs>1?PZ.grade.whatIfs+' what-ifs, each':'1 what-if,'} ≤ ${PZ.grade.maxChain} step${PZ.grade.maxChain>1?'s':''}`:' · local logic: matching neighbours is enough')+(PZ.grade.added.length?` · ${PZ.grade.added.length} extra tile${PZ.grade.added.length>1?'s':''} placed to keep chains short`:'');
