@@ -389,8 +389,9 @@ function tboard(tiles,rot,opt){const H=N/2*S,V=(N/2+MARG)*S,c=DC()*S;let base=''
  const lay=tiles.map((t,i)=>tlayers(t.tile,si=>opt.mini&&opt.hint&&opt.hint.i===i?'#FAC775':opt.colour?(lp.col.get(i+':'+si)||CREAM):CREAM,opt.weave));
  OFFS().forEach(o=>tiles.forEach((t,i)=>{if(!near(t,o,opt.pad))return;const X=(t.x+o[0])*S,Y=(t.y+o[1])*S,tt=`translate(${X.toFixed(2)},${Y.toFixed(2)})`,tr=`${tt} rotate(${360/t.n*rot[i]})`;
   const bgc=!opt.play?CBG:(opt.hint&&opt.hint.i===i)?'#5A4818':(opt.fixed.has(i)||fixedLook[i])?'#174241':(opt.pins&&opt.pins.has(i))?'#4A2443':(opt.shade&&sat[i])?'#24344C':CBG;base+=`<polygon transform="${tt}" points="${polyPts(t.type,.6)}" fill="${bgc}" stroke="${bgc}"/>`;
-  if(opt.play||opt.grid)base+=`<polygon transform="${tr}" points="${polyPts(t.type)}" fill="none" stroke="${CGRD}"/>`;
-  const {strands,pieces}=lay[i];const g=x=>`<g transform="${tr}">${x}</g>`;
+  const da=opt.mini?'':` data-t="${i}" data-tt="${tt}" data-r="${360/t.n*rot[i]}"`;
+  if(opt.play||opt.grid)base+=`<polygon${da} transform="${tr}" points="${polyPts(t.type)}" fill="none" stroke="${CGRD}"/>`;
+  const {strands,pieces}=lay[i];const g=x=>`<g${da} transform="${tr}">${x}</g>`;
   L[0]+=g(strands.map(([d])=>`<path d="${d}" stroke="${COUT}" stroke-width="8" ${J}/>`).join(''));
   L[1]+=g(strands.map(([d,col])=>`<path d="${d}" stroke="${col}" stroke-width="4.5" ${J}/>`).join(''));
   L[2]+=g(pieces[0].map(([d])=>`<path d="${d}" stroke="${bgc}" stroke-width="13" fill="none"/>`).join(''));
@@ -414,8 +415,18 @@ const DESC={D4:'4 rotations and 4 mirrors',D2:'half-turn and 2 mirrors',C4:'4 ro
 let PZ=null,ROT=[],SHOW=false,FIX=new Set(),HN=null,PIN=new Set(),PMODE=false,LP=null,LPF=false,TAPS=0,PAR=0,HINTS=0,CHECKS=0,CHK='';
 const $=id=>root.getElementById(id);
 const solved=()=>PZ.tiles.every((t,i)=>vKey(t.tile,ROT[i])===vKey(t.tile,0));
+// ---- rotation animation: each turning tile carries an angular offset that eases back to 0 ----
+const ANIM=new Map(),RM=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ADUR=240,ease=u=>{const c=1.3,v=u-1;return 1+(c+1)*v*v*v+c*v*v};// ease-out with a small overshoot
+let AF=0;
+const animOff=(i,now)=>{const a=ANIM.get(i);if(!a)return 0;const u=Math.min(1,(now-a.t0)/ADUR);return a.from*(1-ease(u))};
+function applyAnim(now){const bd=$('bd');ANIM.forEach((a,i)=>{const off=animOff(i,now);
+  bd.querySelectorAll(`[data-t="${i}"]`).forEach(el=>el.setAttribute('transform',`${el.dataset.tt} rotate(${(+el.dataset.r+off).toFixed(2)})`));
+  if(now-a.t0>=ADUR)ANIM.delete(i)})}
+function tick(now){applyAnim(now);AF=ANIM.size?requestAnimationFrame(tick):0}
+function spin(i,deg){if(RM||!deg)return;const now=performance.now();ANIM.set(i,{from:animOff(i,now)-deg,t0:now});if(!AF)AF=requestAnimationFrame(tick)}
 function draw(){const ok=solved(),fin=SHOW||ok,rot=fin?PZ.tiles.map(()=>0):ROT,as=$('as').value;
- const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',play:!fin,nubs:as==='full',shade:as==='full',fixed:FIX,pins:PIN,weave:fin,grid:true,hint:fin?null:HN});$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;
+ const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',play:!fin,nubs:as==='full',shade:as==='full',fixed:FIX,pins:PIN,weave:fin,grid:true,hint:fin?null:HN});$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;if(ANIM.size)applyAnim(performance.now());
  $('lc').textContent=as==='none'&&!fin?`Target: ${PZ.K} loops`:`Closed loops ${r.closed} / ${PZ.K}`;$('lc').style.color=(as!=='none'||fin)&&r.closed===PZ.K?'var(--sw-success)':'';
  $('jn').textContent=fin?'':(as==='full'?`Joined tiles ${r.sat} / ${r.total}`:`Taps ${TAPS} · par ${PAR}`)+(PIN.size?` · pinned ${PIN.size}`:'');
  $('meta').textContent=`${PZ.group} · ${DESC[PZ.group]}`+(PZ.grade.whatIfs?` · global logic: ${PZ.grade.whatIfs>1?PZ.grade.whatIfs+' what-ifs, each':'1 what-if,'} ≤ ${PZ.grade.maxChain} step${PZ.grade.maxChain>1?'s':''}`:' · local logic: matching neighbours is enough')+(PZ.grade.added.length?` · ${PZ.grade.added.length} extra tile${PZ.grade.added.length>1?'s':''} placed to keep chains short`:'');
@@ -423,13 +434,14 @@ function draw(){const ok=solved(),fin=SHOW||ok,rot=fin?PZ.tiles.map(()=>0):ROT,a
  $('st').textContent=SHOW?'Showing solution':ok?`Solved in ${TAPS} taps (par ${PAR})`+(extra?` · ${extra}`:''):CHK||(PMODE?'Pin mode: tap tiles to pin or unpin':'Tap to rotate · shift-click or long-press to pin');$('st').style.color=!SHOW&&ok?'var(--sw-success)':'';
  $('ck').style.display=as==='none'&&!fin?'':'none';
  $('sv').textContent=SHOW?'Hide solution':'Show solution'}
-function step(i,dir){const t=PZ.tiles[i].tile,o=vOptions(t),ks=o.map(k=>vKey(t,k)),cur=ks.indexOf(vKey(t,ROT[i]));ROT[i]=o[(cur+dir+o.length)%o.length];TAPS++;CHK='';HN=null;$('why').style.display='none';draw()}
+function step(i,dir){const t=PZ.tiles[i].tile,o=vOptions(t),ks=o.map(k=>vKey(t,k)),cur=ks.indexOf(vKey(t,ROT[i])),n=t.n,old=ROT[i];ROT[i]=o[(cur+dir+o.length)%o.length];
+ let d=((ROT[i]-old)%n+n)%n;if(dir<0&&d>0)d-=n;spin(i,d*360/n);TAPS++;CHK='';HN=null;$('why').style.display='none';draw()}
 function newPuzzle(){$('st').textContent='Generating…';
  setTimeout(()=>{setSize(+$('sz').value);const g=$('grp').value,hard=$('dif').value==='hard',t0=Date.now();let best=null,tries=0;
   while(true){const z=makePuzzle(g,.75,.6);if(!(hard&&z.globalTiles===0)){z.grade=grade(z.tiles,z.K,z.locks);if(z.grade.added.length){z.locks=z.grade.locks;z.globalTiles=solve(z.tiles,z.K,z.locks).globalTiles}}
    if(z.grade){const ok=z.grade.ok,glob=ok&&z.grade.whatIfs>0;const score=(z.K>=3?1000:z.K*100)+(ok?500:0)+(hard?(glob?200:0)+z.globalTiles:-z.globalTiles);if(!best||score>best.s)best={z,s:score}}
    if(best&&best.z.K>=3&&best.z.grade.ok&&(hard?best.z.grade.whatIfs>0:best.z.globalTiles===0))break;if((SEEDED?++tries>=100:Date.now()-t0>4000)&&best)break}
-  PZ=best.z;SHOW=false;HN=null;PIN=new Set();TAPS=0;HINTS=0;CHECKS=0;CHK='';$('why').style.display='none';
+  PZ=best.z;ANIM.clear();SHOW=false;HN=null;PIN=new Set();TAPS=0;HINTS=0;CHECKS=0;CHK='';$('why').style.display='none';
   const free=PZ.tiles.map((t,i)=>!PZ.locks.has(i)&&vOptions(t.tile).length>1?i:-1).filter(i=>i>=0);
   FIX=new Set(PZ.locks);shuffle(free).slice(0,Math.round(free.length*+$('gv').value)).forEach(i=>FIX.add(i));
   ROT=PZ.tiles.map((t,i)=>{if(FIX.has(i))return 0;const o=vOptions(t.tile).filter(k=>vKey(t.tile,k)!==vKey(t.tile,0));return o.length?o[rnd(o.length)]:0});
@@ -556,7 +568,7 @@ function explainHint(T,FIX,ROT,K,PINS){
  const i=wrong[0];return{i,kind:'reveal',badges:[],confirm:conf.slice(),txt:lead+`This ${TN[T[i].type]} can't be settled by its neighbours or by a single what-if yet; here is its correct orientation.`,marks:[]}}
 function hint(){if(!PZ||solved())return;const H=explainHint(PZ.tiles,FIX,ROT,PZ.K,PIN);if(!H)return;
  const before=ROT.slice(),fixBefore=new Set(FIX),t=PZ.tiles[H.i],BP=H.kind==='badpin';
- if(BP)PIN.delete(H.i);else{ROT[H.i]=0;FIX.add(H.i);PIN.delete(H.i)}
+ if(BP)PIN.delete(H.i);else{const b0=ROT[H.i],n0=t.n;let d=((-b0)%n0+n0)%n0;if(d>n0/2)d-=n0;spin(H.i,d*360/n0);ROT[H.i]=0;FIX.add(H.i);PIN.delete(H.i)}
  H.confirm.forEach(j=>{FIX.add(j);PIN.delete(j)});HINTS++;CHK='';HN={i:H.i,marks:H.marks,nb:new Set(H.marks.map(m=>m.j)),badges:H.badges};
  const wr=v=>((v+N/2)%N+N)%N-N/2;let x0=-1.35,x1=1.35,y0=-1.35,y1=1.35;H.badges.forEach(({j})=>{const u=PZ.tiles[j],dx=wr(u.x-t.x),dy=wr(u.y-t.y);x0=Math.min(x0,dx-.85);x1=Math.max(x1,dx+.85);y0=Math.min(y0,dy-.85);y1=Math.max(y1,dy+.85)});const sp=Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2,px=Math.min(230,Math.round(150*sp/2.7));
  const vb=`${((t.x+cx-sp/2)*S).toFixed(1)} ${((t.y+cy-sp/2)*S).toFixed(1)} ${(sp*S).toFixed(1)} ${(sp*S).toFixed(1)}`;
