@@ -1,9 +1,10 @@
 ---
-import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import code from "../../public/strapwork.js?raw";
 // Content hash in the URL so browsers fetch the new script after each change instead of a cached copy.
-const ver = createHash("sha1").update(readFileSync("public/strapwork.js")).digest("hex").slice(0, 10);
+let h = 2166136261;
+for (let k = 0; k < code.length; k++) h = Math.imul(h ^ code.charCodeAt(k), 16777619);
+const ver = (h >>> 0).toString(36);
 const src = `${import.meta.env.BASE_URL}strapwork.js?v=${ver}`;
 ---
 <BaseLayout title="Strapwork" description="A rotation puzzle of interlaced Islamic-style straps on the 4.8.8 tiling.">
