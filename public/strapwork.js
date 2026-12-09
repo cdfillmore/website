@@ -430,7 +430,7 @@ function tboard(tiles,rot,opt){const H=N/2*S,V=(N/2+MARG)*S,c=0,cx=VC[0]*S,cy=VC
  return{svg:`<defs><clipPath id="vc"><rect x="${k0}" y="${k1}" width="${kw}" height="${kh}"/></clipPath></defs><g clip-path="url(#vc)">${base}${L.join('')}${marks}${hits}${veil}${hov}</g>`,vb,closed:lp.closed,closedIds:lp.closedIds,bad:tiles.reduce((s,t,i)=>s+[...Array(t.n).keys()].filter(sl=>has(i,sl)!==has(t.nbr[sl][0],t.nbr[sl][1])).length,0)/2,sat:sat.filter(Boolean).length,total:tiles.filter(t=>t.tile.segs.length).length}}
 setAngle(60);
 const DESC={D4:'4 rotations and 4 mirrors',D2:'half-turn and 2 mirrors',C4:'4 rotations',D1:'1 mirror',C2:'half-turn',C1:'no symmetry'};
-let LOOSE=false,PZ=null,ROT=[],SHOW=false,FIX=new Set(),HN=null,PIN=new Set(),PMODE=false,LP=null,LPF=false,TAPS=0,PAR=0,HINTS=0,CHECKS=0,CHK='',PREVC=null,HOV=-1,TAPI=-1,DEMO=null,SHIFTON=false,SHIFT=[0,0],PREVFIN=null,PANA=0;
+let LOOSE=false,PZ=null,ROT=[],SHOW=false,FIX=new Set(),HN=null,PIN=new Set(),PMODE=false,LP=null,LPF=false,TAPS=0,PAR=0,HINTS=0,CHECKS=0,CHK='',PREVC=null,HOV=-1,TAPI=-1,DEMO=null,SHIFTON=false,SHIFT=[0,0],PREVFIN=null,PANA=0,FREE=false,DRAG=null,RC=[0,0];
 const $=id=>root.getElementById(id);
 
 // ---- hidden centre: the window starts on an octagon no symmetry fixes, and pans to the symmetry centre once solved ----
@@ -438,9 +438,10 @@ function pickShift(){SHIFT=[0,0];if(!SHIFTON||!PZ||PZ.group==='C1'||host.hasAttr
  const G=GROUPS[PZ.group].map(k=>MATS[k]),c=[];
  for(let x=lo();x<lo()+N;x++)for(let y=lo();y<lo()+N;y++){if(!x&&!y)continue;const st=G.filter(m=>{const[a,b]=app(m,x,y);return ck(a,b)===ck(x,y)}).length;c.push({x,y,st})}
  const m=Math.min(...c.map(q=>q.st)),best=c.filter(q=>q.st===m);const q=best[rnd(best.length)];SHIFT=[q.x,q.y]}
+function setView(){const V=(N/2+MARG)*S,bd=$('bd'),vl=bd.querySelector('#vl');bd.setAttribute('viewBox',`${(VC[0]*S-V).toFixed(1)} ${(VC[1]*S-V).toFixed(1)} ${(2*V).toFixed(1)} ${(2*V).toFixed(1)}`);if(vl)vl.setAttribute('transform',`translate(${(VC[0]*S).toFixed(2)},${(VC[1]*S).toFixed(2)})`)}
 function startPan(to){cancelAnimationFrame(PANA);const from=VC.slice(),V=(N/2+MARG)*S,t0=performance.now()+(SHOW||!solved()?0:700),DUR=1500,ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
  const f=now=>{const u=Math.max(0,Math.min(1,(now-t0)/DUR)),k=ez(u);VC=[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k];
-  const bd=$('bd'),vl=bd.querySelector('#vl');bd.setAttribute('viewBox',`${(VC[0]*S-V).toFixed(1)} ${(VC[1]*S-V).toFixed(1)} ${(2*V).toFixed(1)} ${(2*V).toFixed(1)}`);if(vl)vl.setAttribute('transform',`translate(${(VC[0]*S).toFixed(2)},${(VC[1]*S).toFixed(2)})`);
+  setView();
   if(u<1)PANA=requestAnimationFrame(f);else{VC=to.slice();SPAN=null}};PANA=requestAnimationFrame(f)}
 const solved=()=>PZ.tiles.every((t,i)=>vKey(t.tile,ROT[i])===vKey(t.tile,0));
 // ---- rotation animation: each turning tile carries an angular offset that eases back to 0 ----
@@ -454,8 +455,8 @@ function applyAnim(now){const bd=$('bd');ANIM.forEach((a,i)=>{const off=animOff(
 function tick(now){applyAnim(now);AF=ANIM.size?requestAnimationFrame(tick):0}
 function spin(i,deg){if(RM||!deg)return;const now=performance.now();ANIM.set(i,{from:animOff(i,now)-deg,t0:now});if(!AF)AF=requestAnimationFrame(tick)}
 function draw(){const ok=solved(),fin=SHOW||ok,rot=fin?PZ.tiles.map(()=>0):ROT,as=$('as').value;
- const tgt=fin?[0,0]:SHIFT,pan=PREVFIN!==null&&!RM&&(Math.abs(VC[0]-tgt[0])>1e-6||Math.abs(VC[1]-tgt[1])>1e-6);if(pan)SPAN=[VC.slice(),tgt];else{cancelAnimationFrame(PANA);VC=tgt.slice();SPAN=null}
- const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',solCol:PZ.solCol,play:!fin,nubs:as==='full'||LOOSE,shade:as==='full',fixed:FIX,pins:PIN,weave:fin?true:as!=='none',grid:true,hint:fin?null:HN,prevClosed:SHOW||as==='none'?null:PREVC,hover:fin?-1:HOV,tap:fin?-1:TAPI});PREVC=SHOW?null:r.closedIds;$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;if(ANIM.size)applyAnim(performance.now());if(pan)startPan(tgt);PREVFIN=fin;
+ if(!fin)FREE=false;const tgt=fin?(FREE?VC.slice():[0,0]):SHIFT,pan=PREVFIN!==null&&!RM&&(Math.abs(VC[0]-tgt[0])>1e-6||Math.abs(VC[1]-tgt[1])>1e-6);if(pan)SPAN=[VC.slice(),tgt];else{cancelAnimationFrame(PANA);VC=tgt.slice();SPAN=null}
+ const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',solCol:PZ.solCol,play:!fin,nubs:as==='full'||LOOSE,shade:as==='full',fixed:FIX,pins:PIN,weave:fin?true:as!=='none',grid:true,hint:fin?null:HN,prevClosed:SHOW||as==='none'?null:PREVC,hover:fin?-1:HOV,tap:fin?-1:TAPI});PREVC=SHOW?null:r.closedIds;$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;if(ANIM.size)applyAnim(performance.now());if(pan)startPan(tgt);PREVFIN=fin;RC=VC.slice();$('bd').style.cursor=fin?(DRAG?'grabbing':'grab'):'';$('bd').style.touchAction=fin?'none':'';
  $('lc').textContent=as==='none'&&!fin?`Target: ${PZ.K} loops`:`Closed loops ${r.closed} / ${PZ.K}`;$('lc').style.color=(as!=='none'||fin)&&r.closed===PZ.K?'var(--sw-success)':'';
  $('jn').textContent=fin?'':(as==='full'?`Joined tiles ${r.sat} / ${r.total}`:`Taps ${TAPS} · par ${PAR}`)+(PIN.size?` · pinned ${PIN.size}`:'');
  $('meta').textContent=`${PZ.group} · ${DESC[PZ.group]}`+(PZ.grade.whatIfs?` · global logic: ${PZ.grade.whatIfs>1?PZ.grade.whatIfs+' what-ifs, each':'1 what-if,'} ≤ ${PZ.grade.maxChain} step${PZ.grade.maxChain>1?'s':''}`:' · local logic: matching neighbours is enough')+(PZ.grade.added.length?` · ${PZ.grade.added.length} extra tile${PZ.grade.added.length>1?'s':''} placed to keep chains short`:'');
@@ -475,7 +476,7 @@ function newPuzzle(){$('st').textContent='Generating…';
   const free=PZ.tiles.map((t,i)=>!PZ.locks.has(i)&&vOptions(t.tile).length>1?i:-1).filter(i=>i>=0);
   FIX=new Set(PZ.locks);shuffle(free).slice(0,Math.round(free.length*+$('gv').value)).forEach(i=>FIX.add(i));
   ROT=PZ.tiles.map((t,i)=>{if(FIX.has(i))return 0;const o=vOptions(t.tile).filter(k=>vKey(t.tile,k)!==vKey(t.tile,0));return o.length?o[rnd(o.length)]:0});
-  PAR=PZ.tiles.reduce((s,t,i)=>{if(FIX.has(i))return s;const o=vOptions(t.tile),ks=o.map(k=>vKey(t.tile,k)),L=o.length,c=ks.indexOf(vKey(t.tile,ROT[i])),g=ks.indexOf(vKey(t.tile,0));return s+Math.min((g-c+L)%L,(c-g+L)%L)},0);pickShift();PREVFIN=null;draw();if(host.hasAttribute('demo'))startDemo()},20)}
+  PAR=PZ.tiles.reduce((s,t,i)=>{if(FIX.has(i))return s;const o=vOptions(t.tile),ks=o.map(k=>vKey(t.tile,k)),L=o.length,c=ks.indexOf(vKey(t.tile,ROT[i])),g=ks.indexOf(vKey(t.tile,0));return s+Math.min((g-c+L)%L,(c-g+L)%L)},0);pickShift();PREVFIN=null;FREE=false;DRAG=null;draw();if(host.hasAttribute('demo'))startDemo()},20)}
 // ---- demo mode: plays the puzzle by itself, tile by tile, then starts over ----
 function scramble(){ROT=PZ.tiles.map((t,i)=>{if(FIX.has(i))return 0;const o=vOptions(t.tile).filter(k=>vKey(t.tile,k)!==vKey(t.tile,0));return o.length?o[rnd(o.length)]:0})}
 function startDemo(){clearTimeout(DEMO);const right=i=>vKey(PZ.tiles[i].tile,ROT[i])===vKey(PZ.tiles[i].tile,0);
@@ -622,6 +623,12 @@ const tileAt=e=>{const a=e.target.getAttribute&&e.target.getAttribute('data-i');
 function setHover(i){if(i===HOV)return;HOV=i;$('bd').querySelectorAll('.hv').forEach(el=>el.classList.toggle('on',+el.dataset.h===i))}
 $('bd').addEventListener('pointerover',e=>{if(e.pointerType==='mouse')setHover(tileAt(e))});
 $('bd').addEventListener('pointerleave',()=>setHover(-1));
+// ---- drag to pan the finished pattern; the torus wraps, so it pans forever ----
+$('bd').addEventListener('pointerdown',e=>{if(!PZ||!(SHOW||solved())||e.button>0)return;cancelAnimationFrame(PANA);SPAN=null;FREE=true;
+ const m=$('bd').getScreenCTM();DRAG={x:e.clientX,y:e.clientY,vc:VC.slice(),k:m&&m.a?m.a:1};try{$('bd').setPointerCapture(e.pointerId)}catch{}$('bd').style.cursor='grabbing';e.preventDefault()});
+$('bd').addEventListener('pointermove',e=>{if(!DRAG)return;VC=[DRAG.vc[0]-(e.clientX-DRAG.x)/DRAG.k/S,DRAG.vc[1]-(e.clientY-DRAG.y)/DRAG.k/S];
+ if(Math.abs(VC[0]-RC[0])>.6||Math.abs(VC[1]-RC[1])>.6){const w=v=>((v+N/2)%N+N)%N-N/2,nv=[w(VC[0]),w(VC[1])];DRAG.vc=[DRAG.vc[0]+nv[0]-VC[0],DRAG.vc[1]+nv[1]-VC[1]];VC=nv;draw()}else setView()});
+['pointerup','pointercancel'].forEach(ev=>$('bd').addEventListener(ev,()=>{if(!DRAG)return;DRAG=null;$('bd').style.cursor=SHOW||solved()?'grab':''}));
 function togglePin(i){PIN.has(i)?PIN.delete(i):PIN.add(i);HN=null;$('why').style.display='none';draw()}
 $('bd').addEventListener('pointerdown',e=>{const i=tileAt(e);LPF=false;clearTimeout(LP);if(i<0||SHOW||solved())return;LP=setTimeout(()=>{LPF=true;togglePin(i)},450)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('bd').addEventListener(ev,()=>clearTimeout(LP)));
