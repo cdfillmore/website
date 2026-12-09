@@ -439,7 +439,7 @@ function pickShift(){SHIFT=[0,0];if(!SHIFTON||!PZ||PZ.group==='C1'||host.hasAttr
  for(let x=lo();x<lo()+N;x++)for(let y=lo();y<lo()+N;y++){if(!x&&!y)continue;const st=G.filter(m=>{const[a,b]=app(m,x,y);return ck(a,b)===ck(x,y)}).length;c.push({x,y,st})}
  const m=Math.min(...c.map(q=>q.st)),best=c.filter(q=>q.st===m);const q=best[rnd(best.length)];SHIFT=[q.x,q.y]}
 function setView(){const V=(N/2+MARG)*S,bd=$('bd'),vl=bd.querySelector('#vl');bd.setAttribute('viewBox',`${(VC[0]*S-V).toFixed(1)} ${(VC[1]*S-V).toFixed(1)} ${(2*V).toFixed(1)} ${(2*V).toFixed(1)}`);if(vl)vl.setAttribute('transform',`translate(${(VC[0]*S).toFixed(2)},${(VC[1]*S).toFixed(2)})`)}
-function startPan(to){cancelAnimationFrame(PANA);const from=VC.slice(),V=(N/2+MARG)*S,t0=performance.now()+(SHOW||!solved()?0:700),DUR=1500,ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+function startPan(to,dl=0){cancelAnimationFrame(PANA);const from=VC.slice(),V=(N/2+MARG)*S,t0=performance.now()+dl,DUR=1500,ez=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
  const f=now=>{const u=Math.max(0,Math.min(1,(now-t0)/DUR)),k=ez(u);VC=[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k];
   setView();
   if(u<1)PANA=requestAnimationFrame(f);else{VC=to.slice();SPAN=null}};PANA=requestAnimationFrame(f)}
@@ -456,7 +456,7 @@ function tick(now){applyAnim(now);AF=ANIM.size?requestAnimationFrame(tick):0}
 function spin(i,deg){if(RM||!deg)return;const now=performance.now();ANIM.set(i,{from:animOff(i,now)-deg,t0:now});if(!AF)AF=requestAnimationFrame(tick)}
 function draw(){const ok=solved(),fin=SHOW||ok,rot=fin?PZ.tiles.map(()=>0):ROT,as=$('as').value;
  if(!fin)FREE=false;const tgt=fin?(FREE?VC.slice():[0,0]):SHIFT,pan=PREVFIN!==null&&!RM&&(Math.abs(VC[0]-tgt[0])>1e-6||Math.abs(VC[1]-tgt[1])>1e-6);if(pan)SPAN=[VC.slice(),tgt];else{cancelAnimationFrame(PANA);VC=tgt.slice();SPAN=null}
- const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',solCol:PZ.solCol,play:!fin,nubs:as==='full'||LOOSE,shade:as==='full',fixed:FIX,pins:PIN,weave:fin?true:as!=='none',grid:true,hint:fin?null:HN,prevClosed:SHOW||as==='none'?null:PREVC,hover:fin?-1:HOV,tap:fin?-1:TAPI});PREVC=SHOW?null:r.closedIds;$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;if(ANIM.size)applyAnim(performance.now());if(pan)startPan(tgt);PREVFIN=fin;RC=VC.slice();$('bd').style.cursor=fin?(DRAG?'grabbing':'grab'):'';$('bd').style.touchAction=fin?'none':'';
+ const r=tboard(PZ.tiles,rot,{colour:fin||as!=='none',distinct:$('cm').value==='distinct',solCol:PZ.solCol,play:!fin,nubs:as==='full'||LOOSE,shade:as==='full',fixed:FIX,pins:PIN,weave:fin?true:as!=='none',grid:true,hint:fin?null:HN,prevClosed:SHOW||as==='none'?null:PREVC,hover:fin?-1:HOV,tap:fin?-1:TAPI});PREVC=SHOW?null:r.closedIds;$('bd').setAttribute('viewBox',r.vb);$('bd').innerHTML=r.svg;if(ANIM.size)applyAnim(performance.now());if(pan)startPan(tgt,fin&&PREVFIN===false?700:0);PREVFIN=fin;RC=VC.slice();$('bd').style.cursor=fin?(DRAG?'grabbing':'grab'):'';$('bd').style.touchAction=fin?'none':'';
  $('lc').textContent=as==='none'&&!fin?`Target: ${PZ.K} loops`:`Closed loops ${r.closed} / ${PZ.K}`;$('lc').style.color=(as!=='none'||fin)&&r.closed===PZ.K?'var(--sw-success)':'';
  $('jn').textContent=fin?'':(as==='full'?`Joined tiles ${r.sat} / ${r.total}`:`Taps ${TAPS} · par ${PAR}`)+(PIN.size?` · pinned ${PIN.size}`:'');
  $('meta').textContent=`${PZ.group} · ${DESC[PZ.group]}`+(PZ.grade.whatIfs?` · global logic: ${PZ.grade.whatIfs>1?PZ.grade.whatIfs+' what-ifs, each':'1 what-if,'} ≤ ${PZ.grade.maxChain} step${PZ.grade.maxChain>1?'s':''}`:' · local logic: matching neighbours is enough')+(PZ.grade.added.length?` · ${PZ.grade.added.length} extra tile${PZ.grade.added.length>1?'s':''} placed to keep chains short`:'');
@@ -638,7 +638,7 @@ $('le').onclick=()=>{LOOSE=!LOOSE;$('le').setAttribute('aria-pressed',LOOSE);$('
 $('pm').onclick=()=>{PMODE=!PMODE;$('pm').setAttribute('aria-pressed',PMODE);$('pm').style.background=PMODE?'var(--sw-accent-bg)':'';$('pm').style.color=PMODE?'var(--sw-accent-text)':'';draw()};
 $('nw').onclick=newPuzzle;['sz','grp','dif','gv'].forEach(id=>$(id).onchange=newPuzzle);
 $('cm').onchange=draw;$('sh').onchange=()=>{SHIFTON=$('sh').checked;pickShift();PREVFIN=null;draw()};$('as').onchange=()=>{CHK='';draw()};
-$('ck').onclick=()=>{if(!PZ||solved())return;CHECKS++;const r=tboard(PZ.tiles,ROT,{colour:false,play:true,nubs:false,shade:false,fixed:FIX,pins:PIN,weave:false,hint:null});CHK=r.bad?`${r.bad} edge${r.bad>1?'s':''} don’t join · ${r.closed} closed loop${r.closed===1?'':'s'}`:`Every strap joins · ${r.closed} closed loop${r.closed===1?'':'s'} (need ${PZ.K})`;draw()};$('hn').onclick=hint;$('sv').onclick=()=>{SHOW=!SHOW;draw()};
+$('ck').onclick=()=>{if(!PZ||solved())return;CHECKS++;const r=tboard(PZ.tiles,ROT,{colour:false,play:true,nubs:false,shade:false,fixed:FIX,pins:PIN,weave:false,hint:null});CHK=r.bad?`${r.bad} edge${r.bad>1?'s':''} don’t join · ${r.closed} closed loop${r.closed===1?'':'s'}`:`Every strap joins · ${r.closed} closed loop${r.closed===1?'':'s'} (need ${PZ.K})`;draw()};$('hn').onclick=hint;$('sv').onclick=()=>{if(PZ&&!SHOW&&solved()){FREE=false;draw();return}SHOW=!SHOW;draw()};
 
 // ---- public API (wired by the custom element) ----
 function reseed(){const sd=seedFrom(host.getAttribute('seed'));SEEDED=sd!==null;
