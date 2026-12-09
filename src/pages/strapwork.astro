@@ -45,7 +45,7 @@ const src = `${import.meta.env.BASE_URL}strapwork.js?v=${ver}`;
       </div>
     </details>
     <div class="game">
-      <strapwork-puzzle id="strapwork" size="4" symmetry="C2" starting="0" assists="light" colours="distinct" logic="hard" theme="dark"></strapwork-puzzle>
+      <strapwork-puzzle id="strapwork" size="4" symmetry="C2" starting="0" assists="light" colours="distinct" logic="hard" theme="dark" shift></strapwork-puzzle>
     </div>
   </section>
   <script type="module" src={src} is:inline></script>
@@ -53,7 +53,7 @@ const src = `${import.meta.env.BASE_URL}strapwork.js?v=${ver}`;
     customElements.whenDefined("strapwork-puzzle").then(() => {
       const root = document.getElementById("strapwork").shadowRoot;
       const style = document.createElement("style");
-      style.textContent = ["dif", "gv", "as", "cm"].map((id) => `#${id}, label[for="${id}"]`).concat("#pm", ".help").join(",") + "{display:none}";
+      style.textContent = ["dif", "gv", "as", "cm", "sh"].map((id) => `#${id}, label[for="${id}"]`).concat("#pm", ".help").join(",") + "{display:none}";
       root.appendChild(style);
     });
     // Remember whether "How to play" was closed, so returning players start with it out of the way.
