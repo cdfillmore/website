@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { site } from "../data/site";
 import { assetHref } from "../lib/assetHref";
+import { thumbHref } from "../lib/thumbHref";
 ---
 
 <BaseLayout title="About me" description={site.description}>
@@ -12,7 +13,7 @@ import { assetHref } from "../lib/assetHref";
     <div class="about-hero">
       <div class="portrait-wrap">
         <div class="portrait">
-          <img src={assetHref(Astro.url.pathname, "/bird-photo.jpg")} alt="Christopher Fillmore" decoding="async" />
+          <img src={assetHref(Astro.url.pathname, "/bird-photo.jpg")} alt="Christopher Fillmore" width="536" height="536" decoding="async" />
         </div>
         <p>{site.location}</p>
       </div>
@@ -30,7 +31,7 @@ import { assetHref } from "../lib/assetHref";
             data-domain={JSON.stringify(site.email.domain)}
           >
             <span>Email</span>
-            <b>Reveal</b>
+            <b aria-live="polite">Reveal</b>
             <i>↗</i>
           </button>
           {site.profiles.map((profile) => <a href={profile.href} target="_blank" rel="me noreferrer"><span>{profile.label}</span><b>Profile</b><i>↗</i></a>)}
@@ -41,8 +42,8 @@ import { assetHref } from "../lib/assetHref";
   </section>
 
   <section class="bunny-pair shell" aria-label="Geometric bunny figures">
-    <img src={assetHref(Astro.url.pathname, "/stan-bunny-input.png")} alt="Input bunny mesh" decoding="async" />
-    <img src={assetHref(Astro.url.pathname, "/stan-bunny-dela.png")} alt="Delaunay bunny mesh" decoding="async" />
+    <img src={thumbHref(Astro.url.pathname, "/stan-bunny-input.png")} alt="Input bunny mesh" width="840" height="840" loading="lazy" decoding="async" />
+    <img src={thumbHref(Astro.url.pathname, "/stan-bunny-dela.png")} alt="Delaunay bunny mesh" width="840" height="840" loading="lazy" decoding="async" />
   </section>
 
   <section class="section shell timeline-section">
@@ -58,7 +59,7 @@ import { assetHref } from "../lib/assetHref";
   .portrait-wrap { align-self: center; }
   .portrait { width: 100%; aspect-ratio: 3/4; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
   .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 42% top; }
-  .portrait-wrap > p { margin-top: 14px; color: var(--dim); font: .65rem var(--mono); text-transform: uppercase; letter-spacing: .09em; }
+  .portrait-wrap > p { margin-top: 14px; color: var(--dim); font: .75rem var(--mono); text-transform: uppercase; letter-spacing: .09em; }
   h1 { margin: 0 0 32px; font: 400 clamp(4.5rem, 9vw, 9rem)/.8 var(--serif); letter-spacing: -.06em; }
   h1 em { color: var(--green); font-weight: 400; }
   .introduction > p { max-width: 760px; }
@@ -67,7 +68,8 @@ import { assetHref } from "../lib/assetHref";
   .profile-links a, .profile-links button { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 15px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; cursor: pointer; font: inherit; text-align: left; }
   .profile-links a:hover, .profile-links button:hover { color: var(--green); }
   .profile-links a:hover b, .profile-links button:hover b { color: var(--green); }
-  .profile-links b { color: var(--muted); font-weight: 400; font-size: .68rem; }
+  .profile-links span { min-width: 0; overflow-wrap: anywhere; }
+  .profile-links b { color: var(--muted); font-weight: 400; font-size: .75rem; }
   .profile-links i { color: var(--green); font-style: normal; }
   .bunny-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0; width: 70%; margin-inline: auto; padding-block: clamp(28px, 5vw, 56px); }
   .bunny-pair img { width: 100%; min-width: 0; aspect-ratio: 1; object-fit: cover; }
@@ -95,9 +97,10 @@ import { assetHref } from "../lib/assetHref";
   button?.addEventListener("click", async () => {
     const decode = (value: string | undefined) => JSON.parse(value ?? "[]").map((n: number) => String.fromCharCode(n)).join("");
     const email = `${decode(button.dataset.local)}@${decode(button.dataset.domain)}`;
+    const address = button.querySelector("span");
     const label = button.querySelector("b");
+    if (address) address.textContent = email;
     if (label) label.textContent = "Copy";
-    button.setAttribute("aria-label", `Copy ${email}`);
     try {
       await navigator.clipboard.writeText(email);
       if (label) label.textContent = "Copied";

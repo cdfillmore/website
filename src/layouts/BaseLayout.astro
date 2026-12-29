@@ -1,4 +1,9 @@
 ---
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "@fontsource-variable/manrope";
+import "@fontsource/dm-mono/400.css";
+import "@fontsource/dm-mono/500.css";
 import "../styles/global.css";
 import "katex/dist/katex.min.css";
 import Header from "../components/Header.astro";
@@ -24,14 +29,17 @@ const year = new Date().getFullYear();
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(`${import.meta.env.BASE_URL}og.svg`, Astro.site)} />
+    <meta property="og:image" content={new URL(`${import.meta.env.BASE_URL}og.png`, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{pageTitle}</title>
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org", "@type": "Person", name: site.name,
       url: Astro.site, jobTitle: site.title, sameAs: site.profiles.map((item) => item.href),
     })} />
   </head>
-  <body style={`--penrose: url('${import.meta.env.BASE_URL}penrose.svg'); --penrose-mobile: url('${import.meta.env.BASE_URL}penrose-mobile.svg')`}>
+  <body style={`--penrose: url('${import.meta.env.BASE_URL}penrose.svg')`}>
     <a class="skip" href="#content">Skip to content</a>
     <Header />
     <main id="content"><slot /></main>
@@ -54,7 +62,7 @@ const year = new Date().getFullYear();
     padding-block: 20px 34px;
     border-top: 1px solid var(--line);
     color: var(--dim);
-    font: .63rem var(--mono);
+    font: .75rem var(--mono);
     text-transform: uppercase;
     letter-spacing: .08em;
   }
