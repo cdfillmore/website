@@ -1,17 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap");
-
 :root {
   color-scheme: dark;
   --ink: #f2f3ef;
   --muted: #9ca39d;
-  --dim: #69706b;
+  --dim: #828a84;
   --ground: #000000;
   --surface: #0d0f0e;
   --line: #252825;
   --green: #75f0a7;
   --green-dim: #153d27;
-  --serif: "Newsreader", Georgia, serif;
-  --sans: "Manrope", system-ui, sans-serif;
+  --serif: "Newsreader Variable", Georgia, serif;
+  --sans: "Manrope Variable", system-ui, sans-serif;
   --mono: "DM Mono", ui-monospace, monospace;
   --page: min(1180px, calc(100vw - 40px));
 }
@@ -31,22 +29,22 @@ body {
   font-size: 16px;
   line-height: 1.65;
 }
-body::before { content: none; }
+::selection { color: #08110b; background: var(--green); }
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--green); }
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 button { font: inherit; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 5px; }
 .shell { width: var(--page); margin-inline: auto; }
-.eyebrow { color: var(--green); font: 400 .7rem/1.3 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+.eyebrow { color: var(--green); font: 400 .75rem/1.3 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
 .section { padding-block: clamp(72px, 10vw, 144px); border-top: 1px solid var(--line); }
 .section-heading { display: grid; grid-template-columns: minmax(140px, 1fr) 3fr; gap: 24px; margin-bottom: clamp(44px, 7vw, 88px); }
-.section-heading h2 { margin: 0; max-width: 780px; font: 400 clamp(2.5rem, 5vw, 5rem)/.98 var(--serif); letter-spacing: -.035em; }
+.section-heading :is(h1, h2) { margin: 0; max-width: 780px; font: 400 clamp(2.5rem, 5vw, 5rem)/.98 var(--serif); letter-spacing: -.035em; text-wrap: balance; }
 .lede { max-width: 680px; color: #c7cbc7; font: 400 clamp(1.15rem, 2vw, 1.45rem)/1.55 var(--sans); }
 .arrow-link { display: inline-flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--dim); padding-bottom: 5px; font-size: .88rem; }
 .arrow-link::after { content: "↗"; color: var(--green); }
 .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 22px; }
-.tag { border: 1px solid var(--line); border-radius: 100px; color: var(--muted); padding: 4px 10px; font: .65rem var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.tag { border: 1px solid var(--line); border-radius: 100px; color: var(--muted); padding: 4px 10px; font: .75rem var(--mono); text-transform: uppercase; letter-spacing: .06em; }
 .placeholder-note { border-left: 2px solid var(--green); color: var(--muted); padding: 8px 14px; font-size: .8rem; }
 
 @media (max-width: 720px) {
@@ -54,9 +52,16 @@ button { font: inherit; }
   body {
     font-size: 15px;
     line-height: 1.6;
-    background-image: var(--penrose-mobile);
+    background: none;
   }
-  body::before { content: none; }
+  /* iOS ignores background-attachment: fixed, so the tiling sits on a fixed layer instead. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--penrose) center / cover no-repeat;
+  }
   .section-heading { grid-template-columns: 1fr; gap: 18px; }
   .section { padding-block: 60px; }
   .lede { font-size: 1.02rem; line-height: 1.55; }

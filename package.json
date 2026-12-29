@@ -15,10 +15,16 @@
   "dependencies": {
     "@astrojs/check": "0.9.4",
     "@astrojs/markdown-remark": "^7.2.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.2",
+    "@fontsource/dm-mono": "^6.0.0",
     "astro": "^7.1.1",
     "katex": "^0.18.1",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "typescript": "5.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8"
   }
 }
